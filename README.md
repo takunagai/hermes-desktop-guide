@@ -116,9 +116,9 @@ tags: [hermes, settings, mcp]
 audience: [Hermes Desktop利用者]
 platforms: [macOS, Windows, Linux]
 status: verified
-hermes_version: 0.23.0
-hermes_commit: '2bd378ed'
-verified: '2026-11-08'
+hermes_version: 0.23.6
+hermes_commit: 'a6d60eda'
+verified: '2026-12-03'
 ---
 ```
 

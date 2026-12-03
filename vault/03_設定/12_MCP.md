@@ -12,9 +12,9 @@ tags:
 audience:
   - Hermes Desktop利用者
 status: verified
-hermes_version: 0.23.0
-hermes_commit: '2bd378ed'
-verified: '2026-11-08'
+hermes_version: 0.23.6
+hermes_commit: 'a6d60eda'
+verified: '2026-12-03'
 ---
 
 外部の Model Context Protocol サーバーを追加し、Hermes にツールを公開する。
@@ -309,7 +309,7 @@ Sampling は、MCP サーバーが `sampling/createMessage` で Hermes のモデ
 |---|---|---|
 | `mcp.auto_reload_on_config_change` | `true` | `config.yaml` の `mcp_servers` セクションが実行中に変更されたとき（CLI のファイルウォッチャー検知）、MCP 接続を自動で再読み込みする |
 
-自動リロードは毎回エージェントのツール一覧を再構築し、プロバイダーのプロンプトキャッシュを無効化する（次のメッセージで入力プレフィックスを再送する）。長コンテキスト・高推論のモデルではこのコストが大きいため、`false` にして `/reload-mcp` で明示的に適用する運用も選べる。`false` でもウォッチャーは変更を検知し、適用方法を案内する。
+自動リロードは毎回エージェントのツール一覧を再構築し、プロバイダーのプロンプトキャッシュを無効化する（次のメッセージで入力プレフィックスを再送する）。長コンテキスト・高推論のモデルではこのコストが大きいため、`false` にして `/reload mcp` で明示的に適用する運用も選べる。`false` でもウォッチャーは変更を検知し、適用方法を案内する。
 
 ## MCP カタログ
 
@@ -330,7 +330,7 @@ MCP サーバーが送る `notifications/message` ログ通知は、サーバー
 
 CLI 側で `config.yaml` を直接編集した場合は、`mcp.auto_reload_on_config_change`（既定オン）により自動で再読み込みされる。
 
-`approvals.mcp_reload_confirm`（既定オン）は、TUI の `/reload-mcp` コマンドで再読み込みするときに確認を挟むゲート（プロンプトキャッシュ無効化の警告をトランスクリプトに表示する）。デスクトップの自動反映は `confirm` 済みで実行されるため、このゲートによる確認は挟まれない。
+`approvals.mcp_reload_confirm`（既定オン）は、TUI の `/reload mcp` コマンドで再読み込みするときに確認を挟むゲート（プロンプトキャッシュ無効化の警告をトランスクリプトに表示する）。デスクトップの自動反映は `confirm` 済みで実行されるため、このゲートによる確認は挟まれない。
 
 ## 推奨チェック
 

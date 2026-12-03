@@ -17,9 +17,9 @@ platforms:
   - Windows
   - Linux
 status: verified
-hermes_version: 0.23.0
-hermes_commit: '2bd378ed'
-verified: '2026-11-08'
+hermes_version: 0.23.6
+hermes_commit: 'a6d60eda'
+verified: '2026-12-03'
 ---
 
 入門コースの最初の章です。ここではHermes Desktopが「何者」で、どんなときに役立つのかを大づかみに掴みます。細かい設定は後の章で扱うので、まずは全体像だけ持ち帰ってください。

@@ -13,9 +13,9 @@ audience:
 platforms:
   - macOS
 status: verified
-hermes_version: 0.23.0
-hermes_commit: '2bd378ed'
-verified: '2026-11-08'
+hermes_version: 0.23.6
+hermes_commit: 'a6d60eda'
+verified: '2026-12-03'
 ---
 
 > [!note] 確認状況

@@ -14,9 +14,9 @@ tags:
 audience:
   - Hermes Desktopで外部ツールを接続したい人
 status: verified
-hermes_version: 0.23.0
-hermes_commit: '2bd378ed'
-verified: '2026-11-08'
+hermes_version: 0.23.6
+hermes_commit: 'a6d60eda'
+verified: '2026-12-03'
 ---
 
 MCP（Model Context Protocol）は、外部のサーバーが提供するツールをHermesに公開し、エージェントの能力を広げる仕組みです。たとえば、特定のサービスの操作や独自のデータ参照を、ツールとして使えるようになります。
