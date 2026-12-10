@@ -1,0 +1,77 @@
+---
+// 大きな検索の入口（トップのヒーローと 404 で使う）。
+// 押すと、Starlight 標準の検索（ヘッダーのボタン）を開く。検索そのものは作り直さない。
+import Icon from "./Icon.astro";
+
+interface Props {
+  label: string;
+  /** ink: 黒い帯の上に置く（テーマに関係なく墨の配色） / surface: ページの地の上に置く */
+  tone?: "ink" | "surface";
+}
+
+const { label, tone = "surface" } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={["hd-search-trigger", `is-${tone}`]}
+  data-hermes-open-search
+>
+  <Icon name="search" size="1.375rem" />
+  <span>{label}</span>
+</button>
+
+<script>
+  for (const trigger of document.querySelectorAll("[data-hermes-open-search]")) {
+    trigger.addEventListener("click", () => {
+      // Starlight の検索は、開いた直後に届いた「ダイアログの外のクリック」で閉じる。
+      // いまのクリックが伝わり切ってから開くよう、1 拍遅らせる。
+      setTimeout(() => {
+        document.querySelector<HTMLButtonElement>("site-search button[data-open-modal]")?.click();
+      }, 0);
+    });
+  }
+</script>
+
+<style>
+  .hd-search-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    border: 1px solid var(--hd-line-strong);
+    border-radius: var(--hd-radius-medium);
+    padding: 0.875rem 1rem;
+    min-height: 3.5rem;
+    background-color: var(--hd-surface-tint);
+    font: inherit;
+    font-size: 1rem;
+    color: var(--hd-text);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .hd-search-trigger :global(svg) {
+    color: var(--hd-link);
+  }
+
+  .hd-search-trigger:hover {
+    border-color: var(--hd-current-bar);
+    color: var(--hd-text-strong);
+  }
+
+  .hd-search-trigger.is-ink {
+    border-color: var(--hd-ink-500);
+    background-color: rgb(10 13 23 / 0.82);
+    color: var(--hd-ink-200);
+  }
+
+  .hd-search-trigger.is-ink :global(svg) {
+    color: var(--hd-cobalt-soft);
+  }
+
+  .hd-search-trigger.is-ink:hover {
+    border-color: var(--hd-cobalt-soft);
+    color: var(--hd-paper);
+  }
+</style>

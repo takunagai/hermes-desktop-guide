@@ -6,6 +6,7 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import ribbonsIllustration from "../assets/editorial/editorial-21-girl-ribbons.jpg";
 import sofaIllustration from "../assets/editorial/editorial-22-girl-sofa.jpg";
 import Icon from "../components/Icon.astro";
+import SearchTrigger from "../components/SearchTrigger.astro";
 import AppMap from "../components/home/AppMap.astro";
 import {
   CHANGELOG_SLUG,
@@ -88,10 +89,9 @@ const frontmatter = {
             Hermes Desktop の画面と設定を、実機とソースで確かめて日本語でまとめています。
           </p>
 
-          <button type="button" class="hero-search" data-hermes-open-search>
-            <Icon name="search" size="1.375rem" />
-            <span>設定名、画面名、やりたいことで探す</span>
-          </button>
+          <div class="hero-search">
+            <SearchTrigger label="設定名、画面名、やりたいことで探す" tone="ink" />
+          </div>
 
           <ul class="hero-ways">
             <li><a href="#from-app">アプリの画面から探す</a></li>
@@ -307,8 +307,8 @@ const frontmatter = {
     <!-- 6. 最近の更新 / 7. このガイドについて -->
     <section class="block block-last">
       <div class="hd-wrap"><div class="closing">
-        <div aria-labelledby="updates-title">
-          <h2 id="updates-title">最近の更新</h2>
+        <div>
+          <h2>最近の更新</h2>
           <ul class="updates">
             {
               updates.map((update) => (
@@ -333,8 +333,8 @@ const frontmatter = {
           }
         </div>
 
-        <div aria-labelledby="about-title">
-          <h2 id="about-title">このガイドについて</h2>
+        <div>
+          <h2>このガイドについて</h2>
           <dl class="about">
             <div>
               <dt>非公式です</dt>
@@ -377,15 +377,6 @@ const frontmatter = {
     </section>
   </div>
 </StarlightPage>
-
-<script>
-  // ヒーローの大きな検索の入口。押すと Starlight 標準の検索（ヘッダーのボタン）を開く。
-  for (const trigger of document.querySelectorAll("[data-hermes-open-search]")) {
-    trigger.addEventListener("click", () => {
-      document.querySelector<HTMLButtonElement>("site-search button[data-open-modal]")?.click();
-    });
-  }
-</script>
 
 <style>
   .home {
@@ -470,30 +461,8 @@ const frontmatter = {
   }
 
   .hero-search {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
     width: 100%;
     margin-top: 1.75rem;
-    border: 1px solid var(--hd-ink-500);
-    border-radius: var(--hd-radius-medium);
-    padding: 0.875rem 1rem;
-    min-height: 3.5rem;
-    background-color: rgb(10 13 23 / 0.82);
-    font: inherit;
-    font-size: 1rem;
-    color: var(--hd-ink-200);
-    text-align: start;
-    cursor: pointer;
-  }
-
-  .hero-search :global(svg) {
-    color: var(--hd-cobalt-soft);
-  }
-
-  .hero-search:hover {
-    border-color: var(--hd-cobalt-soft);
-    color: var(--hd-paper);
   }
 
   .hero :focus-visible {

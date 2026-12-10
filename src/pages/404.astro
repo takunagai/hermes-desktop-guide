@@ -4,6 +4,7 @@ import { Image } from "astro:assets";
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import sofaIllustration from "../assets/editorial/editorial-22-girl-sofa.jpg";
 import Icon from "../components/Icon.astro";
+import SearchTrigger from "../components/SearchTrigger.astro";
 import { findFirstExistingPage, getNavigation } from "../lib/navigation";
 
 /** 旧版から来た人を案内するページの候補。 */
@@ -35,10 +36,9 @@ const frontmatter = {
           のページは、移動したか、なくなりました。アプリの新しい画面に合わせてページの構成を変えたので、古いリンクは届かないことがあります。
         </p>
 
-        <button type="button" class="not-found-search" data-hermes-open-search>
-          <Icon name="search" size="1.375rem" />
-          <span>ページ名、設定名、エラーの文で探す</span>
-        </button>
+        <div class="not-found-search">
+          <SearchTrigger label="ページ名、設定名、エラーの文で探す" />
+        </div>
 
         <ul class="not-found-links">
           <li>
@@ -83,14 +83,6 @@ const frontmatter = {
   </div>
 </StarlightPage>
 
-<script>
-  for (const trigger of document.querySelectorAll("[data-hermes-open-search]")) {
-    trigger.addEventListener("click", () => {
-      document.querySelector<HTMLButtonElement>("site-search button[data-open-modal]")?.click();
-    });
-  }
-</script>
-
 <style>
   .not-found {
     padding-block: 3rem var(--hd-space-8);
@@ -134,30 +126,9 @@ const frontmatter = {
   }
 
   .not-found-search {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
     width: 100%;
     max-width: 30rem;
     margin-top: 0.5rem;
-    border: 1px solid var(--hd-line-strong);
-    border-radius: var(--hd-radius-medium);
-    padding: 0.875rem 1rem;
-    min-height: 3.5rem;
-    background-color: var(--hd-surface-tint);
-    font: inherit;
-    color: var(--hd-text);
-    text-align: start;
-    cursor: pointer;
-  }
-
-  .not-found-search :global(svg) {
-    color: var(--hd-link);
-  }
-
-  .not-found-search:hover {
-    border-color: var(--hd-current-bar);
-    color: var(--hd-text-strong);
   }
 
   .not-found-links {
