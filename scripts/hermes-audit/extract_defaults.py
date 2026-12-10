@@ -54,16 +54,23 @@ def main(path, out_path):
     default_config_node = None
     errors = []
     for node in tree.body:
+        # v1.0.0 で `DEFAULT_CONFIG: dict[str, Any] = {...}` の型注釈付き代入（AnnAssign）になった。両方を拾う。
         if isinstance(node, ast.Assign):
             targets = [t.id for t in node.targets if isinstance(t, ast.Name)]
-            if "DEFAULT_CONFIG" in targets:
-                default_config_node = node.value
-                continue
-            for t in targets:
-                try:
-                    module_consts[t] = resolve(node.value, module_consts)
-                except Exception as e:
-                    errors.append((t, str(e)))
+            value = node.value
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.value is not None:
+            targets = [node.target.id]
+            value = node.value
+        else:
+            continue
+        if "DEFAULT_CONFIG" in targets:
+            default_config_node = value
+            continue
+        for t in targets:
+            try:
+                module_consts[t] = resolve(value, module_consts)
+            except Exception as e:
+                errors.append((t, str(e)))
     if default_config_node is None:
         print("DEFAULT_CONFIG not found", file=sys.stderr)
         sys.exit(1)
