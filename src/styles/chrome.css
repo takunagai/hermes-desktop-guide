@@ -21,6 +21,12 @@ body {
   border-radius: var(--hd-radius-small);
 }
 
+/* 見出しと短い導入文は、日本語の文節の切れ目で折り返す（対応するブラウザーだけ。ほかは通常の折り返し） */
+:where(h1, h2, h3, h4),
+.hd-phrase {
+  word-break: auto-phrase;
+}
+
 ::selection {
   background: var(--hd-cobalt);
   color: var(--hd-paper);
@@ -52,7 +58,6 @@ starlight-menu-button button {
   border: 1px solid var(--hd-line-strong);
 }
 
-[aria-expanded="true"] > starlight-menu-button button,
 starlight-menu-button button[aria-expanded="true"] {
   background-color: var(--hd-cobalt);
   border-color: var(--hd-cobalt);
@@ -253,13 +258,14 @@ main:has([data-hermes-full-bleed]) {
   padding-bottom: 0;
 }
 
-/* トップページ: モバイルではメニュー（サイドバー）を使い、広い画面ではサイドバーを出さない */
+/* トップと 404: モバイルではメニュー（サイドバー）を使い、広い画面ではサイドバーを出さない。
+   対象のページは、ルートの要素に data-hermes-menu-only を付ける。 */
 @media (min-width: 50rem) {
-  html:has([data-hermes-page="home"]) {
+  html:has([data-hermes-menu-only]) {
     --sl-content-inline-start: 0rem;
   }
 
-  html:has([data-hermes-page="home"]) .page > .sidebar {
+  html:has([data-hermes-menu-only]) .page > .sidebar {
     display: none;
   }
 }

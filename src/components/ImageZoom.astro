@@ -115,9 +115,13 @@
     border-color: var(--hd-current-bar);
   }
 
+  /* 画像の全体が、スクロールせずに画面へ収まる大きさにする */
   .hd-zoom img {
     display: block;
+    width: auto;
     max-width: 100%;
     height: auto;
+    max-height: calc(94vh - 4.5rem);
+    margin-inline: auto;
   }
 </style>

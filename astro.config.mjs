@@ -9,7 +9,10 @@ import { defineConfig } from "astro/config";
 import remarkFigureCaption from "./scripts/remark-figure-caption.ts";
 
 const editorialAssets = fileURLToPath(new URL("./src/assets/editorial", import.meta.url));
-const screenshotAssets = fileURLToPath(new URL("./src/assets/screenshots", import.meta.url));
+// HERMES_SCREENSHOTS_DIR を指定すると、別の場所の画面写真を使う（HERMES_VAULT_DIR と組で、合流前の確認用）。
+const screenshotAssets = process.env.HERMES_SCREENSHOTS_DIR
+  ? path.resolve(process.env.HERMES_SCREENSHOTS_DIR)
+  : fileURLToPath(new URL("./src/assets/screenshots", import.meta.url));
 
 const isProduction = process.env.NODE_ENV === "production";
 // Google Analytics (GA4) 測定ID。HTMLに露出する公開値のため直書きで問題ない。

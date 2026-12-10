@@ -63,12 +63,12 @@ const chapterDetails = pageKind === "chapter" ? Astro.locals.hermesPage : undefi
 
       <h1 id={PAGE_TITLE_ID}>{data.title}</h1>
 
-      {data.description && <p class="hd-page-lead">{data.description}</p>}
+      {data.description && <p class="hd-page-lead hd-phrase">{data.description}</p>}
 
       {chapterDetails?.goal && (
         <dl class="hd-chapter-brief">
           <div>
-            <dt>この章でできるようになること</dt>
+            <dt>この章のねらい</dt>
             <dd>{chapterDetails.goal}</dd>
           </div>
           {chapterDetails.prerequisite && chapterDetails.prerequisite.length > 0 && (
