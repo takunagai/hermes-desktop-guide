@@ -134,6 +134,7 @@ const ACTIVE_RAIL_ITEM_ID = "chat";
                   <a href={region.href}>
                     <span class="app-map-region-label">{region.label}</span>
                     <span class="app-map-region-hint">{region.hint}</span>
+                    <Icon name="arrow-up-right" size="1.125rem" class="app-map-region-arrow" />
                   </a>
                 ) : (
                   <div class="app-map-region-static">
@@ -188,6 +189,11 @@ const ACTIVE_RAIL_ITEM_ID = "chat";
 </div>
 
 <style>
+  /* 置かれた場所の幅で並べ方を変える（トップでは広く、サイドバーのあるページでは狭くなるため） */
+  .app-map {
+    container: app-map / inline-size;
+  }
+
   /* 図の中は、テーマに関係なく墨の配色で描く（アプリの既定の見た目に合わせる） */
   .app-map-window {
     --map-surface: var(--hd-ink-950);
@@ -395,6 +401,11 @@ const ACTIVE_RAIL_ITEM_ID = "chat";
     background-color: color-mix(in srgb, var(--hd-ink-850) 82%, transparent);
   }
 
+  /* 右上の矢印に文字が重ならないよう、リンクの右を空ける */
+  .app-map-region > a {
+    padding-inline-end: 2.5rem;
+  }
+
   .app-map-region-static {
     border-style: dashed;
   }
@@ -414,6 +425,18 @@ const ACTIVE_RAIL_ITEM_ID = "chat";
     font-size: 0.8125rem;
     line-height: 1.55;
     color: var(--map-text-muted);
+  }
+
+  .app-map-region > a :global(.app-map-region-arrow) {
+    position: absolute;
+    top: 0.75rem;
+    inset-inline-end: 0.75rem;
+    color: var(--map-text-muted);
+  }
+
+  .app-map-region > a:hover :global(.app-map-region-arrow),
+  .app-map-region > a:focus-visible :global(.app-map-region-arrow) {
+    color: var(--hd-paper);
   }
 
   .app-map-region > a:hover,
@@ -442,10 +465,10 @@ const ACTIVE_RAIL_ITEM_ID = "chat";
     }
   }
 
-  /* ── 広い画面: ウィンドウの形に並べる ── */
-  @media (min-width: 60rem) {
+  /* ── 幅があるとき: ウィンドウの形に並べる ── */
+  @container app-map (min-width: 54rem) {
     .app-map-body {
-      grid-template-columns: 14rem minmax(0, 1fr);
+      grid-template-columns: 13.5rem minmax(0, 1fr);
       min-height: 33rem;
     }
 
@@ -497,7 +520,7 @@ const ACTIVE_RAIL_ITEM_ID = "chat";
 
     .app-map-screen > ul {
       flex: 1;
-      grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 14rem);
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.7fr) minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr) auto auto;
       grid-template-areas:
         "list conversation side"
@@ -534,10 +557,18 @@ const ACTIVE_RAIL_ITEM_ID = "chat";
       padding-block: 0.625rem;
     }
 
+    /* 入力欄の下の線は、アプリと同じく青で引く */
     .app-map-region.is-composer > a,
     .app-map-region.is-composer > .app-map-region-static {
+      border-bottom-color: var(--map-accent);
       border-radius: 0.875rem;
-      padding-inline: 3.25rem 3.5rem;
+      padding-inline: 3rem 3.25rem;
+    }
+
+    /* 入力欄と帯では、右端に飾りがあるので矢印を出さない */
+    .app-map-region.is-composer > a :global(.app-map-region-arrow),
+    .app-map-region.is-status-bar > a :global(.app-map-region-arrow) {
+      display: none;
     }
 
     /* 飾り: 各領域の下半分に、実物の骨組みを薄く描く */

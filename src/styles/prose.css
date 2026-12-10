@@ -157,10 +157,12 @@
   padding: 0.625rem 0.875rem;
   vertical-align: top;
   overflow-wrap: break-word;
-  min-width: 6rem;
+  /* 列を細らせすぎない。入り切らない表は、その場で横にスクロールする */
+  min-width: 9em;
 }
 
 .sl-markdown-content :is(th:first-child, td:first-child):not(:where(.not-content *)) {
+  min-width: 8em;
   padding-inline-start: 0.875rem;
 }
 

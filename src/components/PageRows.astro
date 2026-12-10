@@ -46,8 +46,14 @@ const ListTag = isNumbered ? "ol" : "ul";
     border-top: 1px solid var(--hd-line-strong);
   }
 
+  /* 2 列に並んだとき、同じ段の行の高さと下の罫がそろうよう、行いっぱいに広げる */
+  li {
+    display: flex;
+  }
+
   a {
     display: flex;
+    flex: 1;
     align-items: center;
     gap: 1rem;
     border-bottom: 1px solid var(--hd-line);
@@ -83,11 +89,16 @@ const ListTag = isNumbered ? "ol" : "ul";
     color: var(--hd-text-strong);
   }
 
+  /* 説明は 3 行まで。長い説明でも、行の高さがそろって一覧として読める */
   .page-row-description {
+    display: -webkit-box;
+    overflow: hidden;
     font-size: 0.875rem;
     line-height: 1.65;
     color: var(--hd-text-muted);
-    text-wrap: pretty;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
   }
 
   a :global(svg) {

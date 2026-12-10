@@ -70,7 +70,7 @@ const frontmatter = {
         src={ribbonsIllustration}
         alt=""
         widths={[640, 960, 1280, 1672]}
-        sizes="(min-width: 60rem) 78vw, 100vw"
+        sizes="(min-width: 50rem) 78vw, 100vw"
         loading="eager"
         fetchpriority="high"
         quality={72}
@@ -116,6 +116,22 @@ const frontmatter = {
         </div>
       </div>
     </section>
+
+    <!-- ヘッダーのタブもメニューも出ない幅（50〜66rem）でだけ出す、セクションの帯 -->
+    <nav class="section-strip" aria-label="セクション">
+      <ul class="hd-wrap">
+        {
+          navigation.sections.map((section) => (
+            <li>
+              <a href={section.href}>
+                <Icon name={section.icon} size="1.125rem" />
+                {section.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
 
     <!-- 2. アプリの画面から探す -->
     <section class="block" id="from-app" aria-labelledby="from-app-title">
@@ -575,7 +591,7 @@ const frontmatter = {
     }
   }
 
-  @media (min-width: 60rem) {
+  @media (min-width: 50rem) {
     .hero {
       display: block;
       min-height: min(44rem, calc(100vh - var(--sl-nav-height)));
@@ -615,6 +631,43 @@ const frontmatter = {
 
     .hero-search {
       max-width: 27rem;
+    }
+  }
+
+  /* ── セクションの帯（中間の幅だけ） ── */
+  .section-strip {
+    display: none;
+    border-bottom: 1px solid var(--hd-line);
+    background-color: var(--hd-surface-sunken);
+  }
+
+  .section-strip ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+  }
+
+  .section-strip a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    font-size: 0.9375rem;
+    font-weight: bold;
+    color: var(--hd-text);
+  }
+
+  .section-strip a:hover {
+    color: var(--hd-link);
+  }
+
+  .section-strip :global(svg) {
+    color: var(--hd-text-muted);
+  }
+
+  @media (min-width: 50rem) and (max-width: 65.99rem) {
+    .section-strip {
+      display: block;
     }
   }
 

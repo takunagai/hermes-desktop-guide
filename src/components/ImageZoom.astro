@@ -18,15 +18,33 @@
   const dialog = document.querySelector<HTMLDialogElement>("dialog.hd-zoom");
   const zoomedImage = dialog?.querySelector("img");
 
+  /** srcset の中で最も幅の広い画像の URL。srcset が無ければ表示中の画像。 */
+  function findLargestSource(source: HTMLImageElement): string {
+    let largestUrl = source.currentSrc || source.src;
+    let largestWidth = 0;
+    for (const candidate of source.srcset.split(",")) {
+      const [url, descriptor] = candidate.trim().split(/\s+/);
+      const width = Number.parseInt(descriptor ?? "", 10);
+      if (url && width > largestWidth) {
+        largestUrl = url;
+        largestWidth = width;
+      }
+    }
+    return largestUrl;
+  }
+
   function openZoom(source: HTMLImageElement): void {
     if (!dialog || !zoomedImage) return;
-    zoomedImage.src = source.currentSrc || source.src;
+    zoomedImage.src = findLargestSource(source);
     zoomedImage.alt = source.alt;
     dialog.showModal();
   }
 
   function markZoomable(image: HTMLImageElement): void {
-    const isLargerThanShown = image.naturalWidth > image.clientWidth * MINIMUM_ZOOM_RATIO;
+    const pixelRatio = window.devicePixelRatio || 1;
+    const isLargerThanShown =
+      image.naturalWidth > image.clientWidth * pixelRatio * MINIMUM_ZOOM_RATIO ||
+      image.srcset.includes(",");
     if (!isLargerThanShown || image.closest("a, .not-content")) return;
     image.dataset.zoomable = "";
     image.tabIndex = 0;
