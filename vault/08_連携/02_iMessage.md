@@ -1,9 +1,10 @@
 ---
 title: iMessage
-description: Hermes DesktopでiMessageを使う2経路。Photon（Spectrum）とBlueBubblesの接続項目・CLIセットアップ・許可ユーザー設定。
+description: iMessage から Hermes のエージェントと話す 2 つの方法、Photon と BlueBubbles の準備、設定シートの項目、許可ユーザーの設定をまとめます。
 slug: channels/imessage
 sidebar:
   order: 2
+app_path: ["接続", "メッセージング"]
 tags:
   - hermes
   - channels
@@ -13,74 +14,101 @@ audience:
 platforms:
   - macOS
 status: verified
-hermes_version: 0.23.6
-hermes_commit: 'a6d60eda'
-verified: '2026-12-03'
+hermes_version: 1.0.0
+hermes_commit: '2e0157dd'
+verified: '2026-12-10'
 ---
 
+iPhone や Mac の「メッセージ」アプリから、Hermes のエージェントに話しかけられます。方法は 2 つあります。中継のサーバーを自分で用意せずに始めるなら **Photon**、すでに BlueBubbles サーバーを動かしているなら **BlueBubbles** を使います。
+
+どちらも、レールの **接続** › **メッセージング** の一覧に並んでいます（「iMessage via Photon」と「BlueBubbles (iMessage)」）。開き方と共通の流れは[[08_連携/01_連携の全体像|メッセージング連携の全体像]]を参照してください。設定シートの項目は日本語 UI でも英語のまま表示されます。
+
 > [!note] 確認状況
-> Photon・BlueBubbles の両チャネルの設定項目・既定値・CLI コマンド構成と、メッセージングパネルの必須欄の描画ロジックは実機ソースで照合済み。接続項目は公式ドキュメントとも照合している。ただし実際に iMessage で応答が返るかの end-to-end 動作は、外部サービス（Photon Spectrum / BlueBubbles サーバー）に依存するため未検証。
-
-iMessage で Hermes を使うには、Desktop のメッセージングパネルから 2 通りの経路がある。リレー不要で手早く始めるなら **Photon**、すでに BlueBubbles サーバーを運用しているなら **BlueBubbles**。
-
-## Photon（Spectrum）
-
-リレー用サーバーを別途立てずにネイティブな iMessage 連携ができる。セットアップは CLI（`hermes photon …`）で行い、パネルでは挙動を調整する。
-
-### セットアップ
-
-- `hermes photon setup`: 初回セットアップ一式を実行する（デバイスコード認証 → プロジェクト作成 → 電話番号登録 → サイドカー導入）。プロジェクト ID・シークレットは自動発行され `~/.hermes/.env` に保存される。
-- `hermes photon status`: 認証・プロジェクト・サイドカー依存の状態を確認する。
-- `hermes photon install-sidecar`: Node サイドカー（spectrum-ts）の依存を導入する。
-- ダッシュボード: `https://app.photon.codes`（既定の Dashboard host）。
-
-> [!note] 認証は setup 内で完結する
-> デバイスコード認証は `hermes photon setup` の最初のステップとして自動実行される。独立した `hermes photon login` コマンドは無い。
-
-> [!note] パネルの必須欄
-> Photon の「必須」欄には「Photon Spectrum project id」「Photon project secret」の 2 欄が必須フィールドとして表示される（「トークン不要」とは出ない）。ただしこの 2 欄は手入力せず、`hermes photon setup` が自動発行して `~/.hermes/.env` に書き込むのが基本。setup 実行後は既に埋まった状態になる。
-
-### 主な設定項目（抜粋）
-
-| 項目 | 説明 |
-|---|---|
-| Allowed users | 許可する E.164 電話番号（カンマ区切り） |
-| Allow all users?（true/false） | 開発用。許可リストを無効化する |
-| Photon Spectrum project id / project secret | `hermes photon setup` で設定するプロジェクト ID とシークレット |
-| Home Photon target | cron / 通知の既定送信先（Spectrum space id・DM GUID・E.164 電話番号のいずれか） |
-| Render replies as markdown?（true/false） | 返信を Markdown で送る。iMessage はそのまま描画、他 Spectrum プラットフォームはプレーン化（既定 true） |
-| Require a mention in group chats?（true/false） | グループではメンション（ウェイクワード）時のみ反応（既定 false） |
-| Enable reaction tapbacks?（true/false） | 処理状況をタップバックで示す（既定 false） |
-| Send read receipts?（true/false） | Hermes へ転送した受信メッセージを既読にする（既定 true） |
-| Auto-start the sidecar?（true/false） | 接続時に Node サイドカーを起動（既定 true） |
-| Sidecar control port | サイドカー制御用ループバックポート（既定 `8789`） |
-
-## BlueBubbles
-
-従来からある経路。macOS 上で動く BlueBubbles サーバー（iMessage ブリッジ）の API を公開し、その URL とパスワードを Hermes に設定する。
-
-### 主な設定項目
-
-| 項目 | 必須 | 説明 |
-|---|---|---|
-| BlueBubbles server URL | 必須 | iMessage 連携用のサーバー URL（例 `http://192.168.1.10:1234`） |
-| BlueBubbles server password | 必須 | BlueBubbles Server → Settings → API のパスワード |
-| Allowed iMessage addresses | 推奨 | 許可するメール / 電話（カンマ区切り） |
-| すべての iMessage ユーザーを許可 | 詳細 | `true` で許可リストをスキップ |
+> 設定項目と既定値、コマンドはソースで確認しています。実際に iMessage でやり取りできるかは、外部のサービス（Photon Spectrum、BlueBubbles サーバー）に左右されるため、実機では試していません。
 
 ## どちらを使うか
 
-- リレーを立てずに手早く始めたい → **Photon**。
-- すでに BlueBubbles サーバーを運用している → **BlueBubbles**。
+| | Photon | BlueBubbles |
+|---|---|---|
+| 向いている人 | これから iMessage 連携を始める人 | すでに BlueBubbles サーバーを動かしている人 |
+| 準備 | ターミナルで `hermes photon setup` を 1 回実行 | macOS で BlueBubbles サーバーを動かし、API を公開 |
+| 中継 | Photon のサービス（Spectrum）を経由 | 自分の Mac の BlueBubbles サーバー |
 
-## 前提・操作・確認
+## Photon
 
-- 前提: macOS で iMessage にサインイン済みであること。Photon は `hermes` CLI が使えること、BlueBubbles はサーバーが稼働していること。
-- 操作: メッセージングパネルで該当チャネルを選び、認証 / 接続情報を設定して許可ユーザーを絞り、トグルを ON にする。
-- 期待結果: iMessage から Hermes にメッセージを送ると応答が返る。
-- 届かないとき: 認証状態、メッセージングゲートウェイの起動（[[03_設定/10_ゲートウェイ|ゲートウェイ]]）、許可ユーザー設定（[[08_連携/01_連携の全体像|連携の全体像]]）を確認する。
+Photon は、iMessage を Hermes につなぐ外部のサービス（Spectrum）です。準備はターミナルのコマンドで行い、設定シートでは動き方を調整します。
 
-## 関連
+### 準備
 
-- [[08_連携/01_連携の全体像|連携の全体像]]
+1. Hermes が動いているマシンのターミナルで、次を実行します。
+
+   ```bash
+   hermes photon setup
+   ```
+
+   デバイスコードでの認証、プロジェクトの作成、電話番号の登録、補助プログラム（Node のサイドカー）の導入が、順に進みます。プロジェクト ID とシークレットは自動で発行され、マシンの `~/.hermes/.env` に保存されます。認証はこのコマンドの中で済むので、別のログインのコマンドはありません。
+
+2. 状態を確かめるときは次を実行します。
+
+   ```bash
+   hermes photon status
+   ```
+
+   認証、プロジェクト、サイドカーの準備ができているかが表示されます。サイドカーだけを入れ直すときは `hermes photon install-sidecar` を使います。
+
+3. **接続** › **メッセージング** で「iMessage via Photon」を選び、許可ユーザーに自分の電話番号を入れて保存し、スイッチをオンにします。
+
+設定シートの **必須** には「Photon Spectrum project id」と「Photon project secret」が並びますが、手で入れる必要はありません。`hermes photon setup` を実行すると埋まった状態になります。
+
+### 設定項目
+
+| 項目（画面の表記） | できること | 既定 |
+|---|---|---|
+| Allowed users (comma-separated) | 話しかけてよい電話番号（E.164 形式、カンマ区切り） | 空欄 |
+| Allow all users? (true/false) | 許可リストを使わない。開発用 | 未設定 |
+| Photon Spectrum project id / Photon project secret | `hermes photon setup` が設定するプロジェクトの ID とシークレット | setup で設定 |
+| Home Photon target | ルーティンの結果などの送り先（Spectrum のスペース ID、DM の GUID、電話番号のいずれか） | 空欄 |
+| Render replies as markdown? (true/false) | 返事を Markdown で送る。iMessage ではそのまま表示され、ほかのサービスではプレーンな文字になる | `true` |
+| Require a mention in group chats? | グループでは呼びかけの言葉（ウェイクワード）があるときだけ応答する | `false` |
+| Group mention patterns | グループでの呼びかけの言葉（正規表現） | Hermes の既定の言葉 |
+| Enable reaction tapbacks? (true/false) | 処理の状況をタップバックで示す | `false` |
+| Send read receipts? (true/false) | Hermes に渡したメッセージを既読にする | `true` |
+| Auto-start the sidecar? | 接続するときにサイドカーを起動する | `true` |
+| Sidecar control port | サイドカーとのやり取りに使うポート（このマシンの中だけ） | `8789` |
+| Dashboard host | Photon のダッシュボードの URL | `https://app.photon.codes` |
+
+## BlueBubbles
+
+BlueBubbles は、Mac で動かす iMessage の中継サーバーです。その API を Hermes から使います。
+
+### 準備
+
+1. iMessage にサインインした Mac で BlueBubbles サーバーを動かし、API を有効にします。
+2. BlueBubbles Server の Settings › API で、サーバーの URL とパスワードを確認します。
+3. **接続** › **メッセージング** で「BlueBubbles (iMessage)」を選び、下の必須の 2 項目と許可ユーザーを入れて保存し、スイッチをオンにします。
+
+### 設定項目
+
+| 項目（画面の表記） | 区分 | できること | 既定 |
+|---|---|---|---|
+| BlueBubbles server URL | 必須 | サーバーの URL（例 `http://192.168.1.10:1234`） | 空欄 |
+| BlueBubbles server password | 必須 | BlueBubbles Server › Settings › API のパスワード | 空欄 |
+| Allowed iMessage addresses (comma-separated) | 推奨 | 話しかけてよいメールアドレス・電話番号（カンマ区切り） | 空欄 |
+| すべての iMessage ユーザーを許可 | 詳細 | 許可リストを使わない。開発用 | 未設定 |
+| Home channel address / Home channel name | 詳細 | ルーティンの結果などの送り先（アドレスまたはチャットの GUID）と表示名 | 空欄 |
+| Webhook host / Webhook port / Webhook path | 詳細 | BlueBubbles からの通知を受ける場所 | `127.0.0.1` / `8645` / `/bluebubbles-webhook` |
+| Send read receipts? (true/false) | 詳細 | 受け取ったメッセージを既読にする（BlueBubbles の Private API が必要） | `true` |
+| Require mention in groups? (true/false) | 詳細 | グループでは呼びかけの言葉（Mention patterns）があるときだけ応答する | `false` |
+
+## うまくいかないとき
+
+- **返事が来ない**: 設定シートの状態を確認します。「設定が必要」なら必須の欄が足りません。Photon では `hermes photon status` で認証とサイドカーの状態を確かめます。
+- **知らない人に反応してしまう**: 許可ユーザーが空です。電話番号やアドレスを入れて保存します。
+- **メッセージングが止まっている**: マシンの Hermes が動いているか確かめます（[[03_設定/10_ゲートウェイ|マシン]]）。
+- **BlueBubbles で既読にならない**: BlueBubbles の Private API の補助機能が入っているか確認します。
+
+## 関連ページ
+
+- [[08_連携/01_連携の全体像|メッセージング連携の全体像]]
 - [[08_連携/03_メッセージング各種|メッセージング各種]]
+- [[17_ライブラリとルーティン/02_ルーティン|ルーティン]]
