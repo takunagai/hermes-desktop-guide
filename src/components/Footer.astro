@@ -1,31 +1,238 @@
 ---
-import Default from "@astrojs/starlight/components/Footer.astro";
+// ページ末尾（Starlight の Footer の上書き）。
+// 上から、このページの確認情報の詳細（対象コミット・タグ）、前後のページ送り、サイト共通のフッター。
+// 前後のページ送りは Starlight 標準の部品を使う。
+import Pagination from "@astrojs/starlight/components/Pagination.astro";
+import { getNavigation } from "../lib/navigation";
+import Icon from "./Icon.astro";
+
+/** 公式のリポジトリ。 */
+const OFFICIAL_REPOSITORY_URL = "https://github.com/NousResearch/hermes-agent";
+/** このガイドのリポジトリ。 */
+const GUIDE_REPOSITORY_URL = "https://github.com/takunagai/hermes-desktop-guide";
+/** 運営元。 */
+const OPERATOR_URL = "https://ai-deck.app";
+/** 公式リンク集のページ。あればフッターから案内する。 */
+const OFFICIAL_LINKS_SLUG = "reference/official-links";
+
+const pageKind = Astro.locals.hermesPage?.kind;
+const isFullBleedPage = pageKind === "home" || pageKind === "landing" || pageKind === "not-found";
+
+const { entry } = Astro.locals.starlightRoute;
+const commit = entry.data.hermes_commit;
+const tags = entry.data.tags ?? [];
+const hasPageDetails = !isFullBleedPage && Boolean(commit || tags.length > 0);
+
+const navigation = Astro.locals.hermesNavigation?.navigation ?? (await getNavigation());
+const officialLinksPage = navigation.pageBySlug.get(OFFICIAL_LINKS_SLUG);
 ---
 
-<aside class="ai-deck-credit">
-  <img src="/images/ai-deck-logo.svg" alt="" width="20" height="20" decoding="async" loading="lazy" />
-  <a href="https://ai-deck.app" target="_blank" rel="noopener">AI Deck</a>
-  <span>&mdash; お気に入りの AI ツールをデッキで組んで管理</span>
-</aside>
+<footer class:list={["hd-footer", { "is-full-bleed": isFullBleedPage }]}>
+  {
+    hasPageDetails && (
+      <dl class="hd-page-details">
+        {commit && (
+          <div>
+            <dt>確認に使ったコミット</dt>
+            <dd>
+              <code>{commit}</code>
+            </dd>
+          </div>
+        )}
+        {tags.length > 0 && (
+          <div>
+            <dt>タグ</dt>
+            <dd>{tags.join("、")}</dd>
+          </div>
+        )}
+      </dl>
+    )
+  }
 
-<Default />
+  {
+    !isFullBleedPage && (
+      <div class="hd-footer-pagination">
+        <Pagination />
+      </div>
+    )
+  }
 
-<p class="reuse-notice">
-  © 2026 Hermes Desktop ガイド（非公式）。引用・部分転載は、出典として本ページへのリンクを添えていただければ歓迎します。記事全文の無断複製・転載はご遠慮ください。
-</p>
+  <div class="hd-site-footer">
+    <div class:list={{ "hd-wrap": isFullBleedPage }}>
+      <div class="hd-site-footer-grid">
+        <div class="hd-site-footer-about">
+          <p class="hd-site-footer-name">
+            <span class="hd-display" translate="no">Hermes Desktop</span> ガイド
+          </p>
+          <p>
+            有志が運営する非公式の日本語ガイドです。Nous Research
+            の公式ドキュメントではありません。最新の仕様、配布物、セキュリティ情報は公式の情報で確かめてください。
+          </p>
+        </div>
+
+        <nav aria-label="フッター">
+          <ul class="hd-site-footer-links">
+            {navigation.sections.map((section) => (
+              <li>
+                <a href={section.href}>{section.label}</a>
+              </li>
+            ))}
+          </ul>
+          <ul class="hd-site-footer-links">
+            {officialLinksPage && (
+              <li>
+                <a href={officialLinksPage.href}>公式リンク集</a>
+              </li>
+            )}
+            <li>
+              <a href={OFFICIAL_REPOSITORY_URL} rel="noopener">
+                公式リポジトリ
+                <Icon name="arrow-up-right" size="0.875rem" />
+              </a>
+            </li>
+            <li>
+              <a href={GUIDE_REPOSITORY_URL} rel="noopener">
+                このガイドのリポジトリ
+                <Icon name="arrow-up-right" size="0.875rem" />
+              </a>
+            </li>
+            <li>
+              <a href={OPERATOR_URL} rel="noopener">
+                運営: AI Deck
+                <Icon name="arrow-up-right" size="0.875rem" />
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <p class="hd-site-footer-notice">
+        © 2026 Hermes Desktop
+        ガイド（非公式）。引用・部分転載は、出典として本ページへのリンクを添えていただければ歓迎します。記事全文の無断複製・転載はご遠慮ください。
+      </p>
+    </div>
+  </div>
+</footer>
 
 <style>
-  @layer hermes {
-    .reuse-notice {
-      max-width: var(--sl-content-width);
-      margin: 2.5rem auto 0;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--sl-color-hairline);
-      color: var(--sl-color-gray-3);
-      font-size: var(--sl-text-xs);
-      line-height: 1.7;
-      text-align: center;
-      text-wrap: pretty;
+  .hd-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+
+  .hd-footer.is-full-bleed {
+    margin-top: 0;
+  }
+
+  /* このページの確認情報の詳細。小さく、静かに */
+  .hd-page-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 1.5rem;
+    margin: 0;
+    border-top: 1px solid var(--hd-line);
+    padding-top: 1rem;
+    font-size: var(--sl-text-xs);
+    line-height: 1.6;
+    color: var(--hd-text-muted);
+  }
+
+  .hd-page-details > div {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .hd-page-details dt,
+  .hd-page-details dd {
+    margin: 0;
+    padding: 0;
+  }
+
+  .hd-page-details dd {
+    color: var(--hd-text);
+  }
+
+  .hd-page-details code {
+    font-size: 0.9375em;
+  }
+
+  .hd-site-footer {
+    margin-top: 2rem;
+    border-top: 1px solid var(--hd-line-strong);
+    padding-block: 2rem 2.5rem;
+    font-size: var(--sl-text-xs);
+    line-height: 1.8;
+    color: var(--hd-text-muted);
+  }
+
+  .is-full-bleed .hd-site-footer {
+    margin-top: 0;
+    padding-block: 3rem 3.5rem;
+  }
+
+  .hd-site-footer-grid {
+    display: grid;
+    gap: 1.5rem 3rem;
+  }
+
+  .hd-site-footer-about p {
+    margin: 0;
+    max-width: 34rem;
+    text-wrap: pretty;
+  }
+
+  .hd-site-footer-name {
+    margin-bottom: 0.5rem !important;
+    font-size: var(--sl-text-sm);
+    font-weight: bold;
+    color: var(--hd-text-strong);
+  }
+
+  .hd-site-footer-name .hd-display {
+    font-size: 1.375rem;
+    line-height: 1;
+  }
+
+  .hd-site-footer nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 2rem;
+    align-content: start;
+  }
+
+  .hd-site-footer-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hd-site-footer-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding-block: 0.3125rem;
+    color: var(--hd-text);
+    text-decoration: none;
+  }
+
+  .hd-site-footer-links a:hover {
+    color: var(--hd-link);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .hd-site-footer-notice {
+    margin: 1.75rem 0 0;
+    border-top: 1px solid var(--hd-line);
+    padding-top: 1rem;
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 40rem) {
+    .is-full-bleed .hd-site-footer-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
     }
   }
 </style>

@@ -1,0 +1,248 @@
+---
+// セクションとグループの入口ページ（例: /settings/、/agents/、/learn/、/concepts/、/reference/）。
+// src/data/navigation.ts の定義と、実際にあるページから自動で作る。ページを足しても、ここは直さなくてよい。
+// 中のページが 2 つ以上あるセクション・グループにだけ作られる（決まりは src/lib/navigation.ts）。
+import { Image } from "astro:assets";
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import sofaIllustration from "../assets/editorial/editorial-22-girl-sofa.jpg";
+import Icon from "../components/Icon.astro";
+import PageRows from "../components/PageRows.astro";
+import AppMap from "../components/home/AppMap.astro";
+import { type Landing, getNavigation } from "../lib/navigation";
+
+/** ウィンドウを模した図を冒頭に出すセクション（アプリのレールを写したセクション）。 */
+const SECTION_ID_WITH_APP_MAP = "screens";
+/** くつろいだ調子の挿絵を冒頭に出すセクション。 */
+const SECTION_ID_WITH_ILLUSTRATION = "learn";
+
+export async function getStaticPaths() {
+  const navigation = await getNavigation();
+  return Array.from(navigation.landings.values()).map((landing) => ({
+    params: { landing: landing.path.replace(/^\/+|\/+$/g, "") },
+    props: { landing },
+  }));
+}
+
+Astro.locals.hermesPage = { kind: "landing" };
+
+const { landing } = Astro.props as { landing: Landing };
+const navigation = await getNavigation();
+const { section, group } = landing;
+const subject = group ?? section;
+const isSectionLanding = group === undefined;
+const hasAppMap = isSectionLanding && section.id === SECTION_ID_WITH_APP_MAP;
+const hasIllustration = isSectionLanding && section.id === SECTION_ID_WITH_ILLUSTRATION;
+
+const frontmatter = {
+  title: subject.label,
+  description: subject.description,
+  slug: landing.path.replace(/^\/+|\/+$/g, ""),
+  editUrl: false as const,
+  tableOfContents: false as const,
+  pagefind: false,
+};
+---
+
+<StarlightPage frontmatter={frontmatter}>
+  <div class="landing not-content" data-hermes-full-bleed>
+    <div class="hd-wrap">
+      <header class:list={["landing-head", { "has-illustration": hasIllustration }]}>
+        <div>
+          {
+            !isSectionLanding && (
+              <p class="landing-parent">
+                <a href={section.href}>{section.label}</a>
+              </p>
+            )
+          }
+          <h1 id="_top">
+            <Icon name={subject.icon} size="0.9em" />
+            {subject.label}
+          </h1>
+          <p class="landing-lead hd-phrase">{subject.description}</p>
+        </div>
+        {
+          hasIllustration && (
+            <Image
+              class="landing-art"
+              src={sofaIllustration}
+              alt="からし色のソファでくつろぐ、ヘッドホンを着けた少女"
+              widths={[480, 800, 1200]}
+              sizes="(min-width: 60rem) 24rem, 100vw"
+              loading="eager"
+              quality={70}
+            />
+          )
+        }
+      </header>
+
+      {
+        hasAppMap && (
+          <div class="landing-map">
+            <AppMap navigation={navigation} />
+          </div>
+        )
+      }
+
+      {
+        group ? (
+          // グループの入口: 小見出しごとにページを並べる
+          <div class="landing-body">
+            {group.children.some((child) => child.kind === "page") && (
+              <PageRows
+                pages={group.children.filter((child) => child.kind === "page")}
+                isNumbered={group.isCourse}
+              />
+            )}
+            {group.children.map(
+              (child) =>
+                child.kind === "heading" && (
+                  <section class="landing-group">
+                    <h2>{child.label}</h2>
+                    <PageRows pages={child.pages} />
+                  </section>
+                ),
+            )}
+          </div>
+        ) : (
+          // セクションの入口: 直下のページと、グループごとのページを並べる
+          <div class="landing-body">
+            {section.children.some((child) => child.kind === "page") && (
+              <PageRows pages={section.children.filter((child) => child.kind === "page")} />
+            )}
+            {section.children.map(
+              (child) =>
+                child.kind === "group" && (
+                  <section class="landing-group">
+                    <h2>
+                      <a href={child.href}>
+                        <Icon name={child.icon} size="1.375rem" />
+                        {child.label}
+                      </a>
+                    </h2>
+                    <p class="landing-group-lead">{child.description}</p>
+                    <PageRows pages={child.pages} isNumbered={child.isCourse} />
+                  </section>
+                ),
+            )}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</StarlightPage>
+
+<style>
+  .landing {
+    padding-block: 2.5rem var(--hd-space-8);
+    color: var(--hd-text);
+    line-height: 1.8;
+  }
+
+  .landing :where(h1, h2, p) {
+    margin: 0;
+  }
+
+  .landing :where(a) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .landing-head {
+    display: grid;
+    gap: 1.75rem;
+    align-items: end;
+    border-bottom: 1px solid var(--hd-line-strong);
+    padding-bottom: 2rem;
+  }
+
+  .landing-parent {
+    margin-bottom: 0.5rem;
+    font-size: var(--sl-text-sm);
+    font-weight: bold;
+    color: var(--hd-text-muted);
+  }
+
+  .landing-parent a:hover {
+    color: var(--hd-link);
+  }
+
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: clamp(1.875rem, 4.5vw, 2.75rem);
+    font-weight: bold;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    color: var(--hd-text-strong);
+  }
+
+  h1 :global(svg) {
+    color: var(--hd-link);
+  }
+
+  .landing-lead {
+    margin-top: 0.875rem;
+    max-width: 40rem;
+    font-size: 1.0625rem;
+    text-wrap: pretty;
+  }
+
+  .landing-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--hd-radius-large);
+    object-fit: cover;
+    object-position: 50% 28%;
+  }
+
+  .landing-map {
+    margin-top: 2.5rem;
+  }
+
+  .landing-body {
+    display: grid;
+    gap: 3.5rem;
+    margin-top: 2.5rem;
+  }
+
+  h2 {
+    font-size: 1.375rem;
+    font-weight: bold;
+    line-height: 1.45;
+    color: var(--hd-text-strong);
+  }
+
+  h2 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  h2 a :global(svg) {
+    color: var(--hd-text-muted);
+  }
+
+  h2 a:hover {
+    color: var(--hd-link);
+  }
+
+  .landing-group-lead {
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    color: var(--hd-text-muted);
+  }
+
+  .landing-group :global(.page-rows) {
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 60rem) {
+    .landing-head.has-illustration {
+      grid-template-columns: minmax(0, 1fr) 24rem;
+    }
+  }
+</style>

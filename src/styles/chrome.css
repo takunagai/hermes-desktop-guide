@@ -1,0 +1,301 @@
+/* サイトの枠（Starlight が描くヘッダー・サイドバー・目次・ページ送り・検索）の見た目。
+   ここでは Starlight の部品に色と罫を合わせるだけにし、部品固有の装飾は各コンポーネントの <style> に置く。 */
+
+html {
+  /* 日本語の禁則と折り返しを素直にする */
+  line-break: strict;
+  overflow-wrap: anywhere;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-feature-settings: "palt" 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* フォーカスは全体で同じ見た目にする（2px の輪、要素から 2px 離す） */
+:focus-visible {
+  outline: 2px solid var(--hd-focus);
+  outline-offset: 2px;
+  border-radius: var(--hd-radius-small);
+}
+
+/* 見出しと短い導入文は、日本語の文節の切れ目で折り返す（対応するブラウザーだけ。ほかは通常の折り返し） */
+:where(h1, h2, h3, h4),
+.hd-phrase {
+  word-break: auto-phrase;
+}
+
+::selection {
+  background: var(--hd-cobalt);
+  color: var(--hd-paper);
+}
+
+/* ヘッダー: 下に 1 本の罫。影は使わない */
+.page > .header {
+  border-bottom: 1px solid var(--hd-line);
+  background-color: var(--sl-color-bg-nav);
+}
+
+/* サイドバーの枠 */
+.sidebar-pane {
+  border-inline-end-color: var(--hd-line);
+}
+
+@media (min-width: 50rem) {
+  .sidebar-pane {
+    background-color: var(--sl-color-bg-sidebar);
+  }
+}
+
+/* モバイルのメニュー開閉ボタン */
+starlight-menu-button button {
+  border-radius: var(--hd-radius-medium);
+  box-shadow: none;
+  background-color: var(--hd-surface-tint);
+  color: var(--hd-text-strong);
+  border: 1px solid var(--hd-line-strong);
+}
+
+starlight-menu-button button[aria-expanded="true"] {
+  background-color: var(--hd-cobalt);
+  border-color: var(--hd-cobalt);
+  color: var(--hd-paper);
+  box-shadow: none;
+}
+
+/* 検索の入口（ヘッダー） */
+site-search > button[data-open-modal] {
+  border-radius: var(--hd-radius-medium);
+}
+
+@media (min-width: 50rem) {
+  site-search > button[data-open-modal] {
+    border: 1px solid var(--hd-line-strong);
+    background-color: var(--hd-surface-tint);
+    color: var(--hd-text-muted);
+    max-width: 17rem;
+  }
+
+  site-search > button[data-open-modal]:hover {
+    border-color: var(--hd-text-muted);
+    color: var(--hd-text-strong);
+  }
+
+  site-search > button[data-open-modal] > kbd {
+    border-radius: var(--hd-radius-small);
+    background-color: transparent;
+    border: 1px solid var(--hd-line-strong);
+    font-family: var(--sl-font);
+  }
+}
+
+/* 検索のダイアログ */
+site-search dialog {
+  border-color: var(--hd-line-strong);
+  box-shadow: none;
+}
+
+@media (min-width: 50rem) {
+  site-search dialog {
+    border-radius: var(--hd-radius-large);
+  }
+}
+
+#starlight__search {
+  --sl-search-result-spacing: 0.75rem;
+  --sl-search-corners: var(--hd-radius-medium);
+}
+
+/* テーマ切り替え・SNS リンク */
+starlight-theme-select label,
+starlight-theme-select select {
+  color: var(--hd-text-muted);
+}
+
+starlight-theme-select label:hover,
+starlight-theme-select select:hover {
+  color: var(--hd-text-strong);
+}
+
+.social-icons a {
+  color: var(--hd-text-muted);
+}
+
+.social-icons a:hover {
+  color: var(--hd-text-strong);
+  opacity: 1;
+}
+
+/* 目次（右）: 細い縦の罫に沿って並べ、現在地だけコバルトの印を付ける */
+.right-sidebar {
+  border-inline-start-color: var(--hd-line);
+}
+
+.right-sidebar-panel h2 {
+  font-size: var(--sl-text-xs);
+  font-weight: bold;
+  color: var(--hd-text-muted);
+  margin-bottom: 0.75rem;
+}
+
+starlight-toc ul {
+  border-inline-start: 1px solid var(--hd-line);
+}
+
+starlight-toc ul ul {
+  border-inline-start: 0;
+}
+
+starlight-toc a {
+  margin-inline-start: -1px;
+  border-inline-start: 2px solid transparent;
+  border-radius: 0;
+  padding-block: 0.3rem;
+  line-height: 1.5;
+  color: var(--hd-text-muted);
+}
+
+starlight-toc a:hover {
+  color: var(--hd-text-strong);
+}
+
+starlight-toc a[aria-current="true"],
+starlight-toc a[aria-current="true"]:hover,
+starlight-toc a[aria-current="true"]:focus {
+  border-inline-start-color: var(--hd-current-bar);
+  color: var(--hd-text-strong);
+  font-weight: bold;
+}
+
+/* 目次（モバイル）の帯 */
+mobile-starlight-toc nav {
+  border-top: 0;
+  border-bottom: 1px solid var(--hd-line);
+  background-color: var(--sl-color-bg-nav);
+}
+
+mobile-starlight-toc .toggle {
+  border-radius: var(--hd-radius-medium);
+  border-color: var(--hd-line-strong);
+  background-color: var(--hd-surface-tint);
+}
+
+mobile-starlight-toc .dropdown {
+  border-color: var(--hd-line-strong);
+  border-radius: var(--hd-radius-medium);
+  box-shadow: none;
+  background-color: var(--hd-surface-raised);
+}
+
+/* 本文の列 */
+.content-panel + .content-panel {
+  border-top: 0;
+}
+
+/* 前後のページ送り: 影をやめ、罫と余白で示す */
+.pagination-links {
+  gap: 0.75rem;
+}
+
+.pagination-links a {
+  border: 1px solid var(--hd-line-strong);
+  border-radius: var(--hd-radius-medium);
+  box-shadow: none;
+  padding: 0.875rem 1rem;
+  font-size: var(--sl-text-xs);
+  color: var(--hd-text-muted);
+  line-height: 1.5;
+  min-height: 4.25rem;
+}
+
+.pagination-links a:hover {
+  border-color: var(--hd-current-bar);
+}
+
+.pagination-links .link-title {
+  display: inline-block;
+  margin-top: 0.125rem;
+  font-size: var(--sl-text-base);
+  font-weight: bold;
+  line-height: 1.5;
+  color: var(--hd-text-strong);
+}
+
+.pagination-links a:hover .link-title {
+  color: var(--hd-link);
+}
+
+/* 動きを止める設定に従う */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 自作ページ（トップ・入口ページ・404）: Starlight の本文の列を外し、ページ側で横幅を決める。
+   対象のページは、ルートの要素に data-hermes-full-bleed を付ける。 */
+main:has([data-hermes-full-bleed]) .content-panel {
+  padding: 0;
+}
+
+main:has([data-hermes-full-bleed]) .content-panel > .sl-container {
+  max-width: none;
+  margin-inline: 0;
+}
+
+main:has([data-hermes-full-bleed]) .content-panel > .sl-container > * + * {
+  margin-top: 0;
+}
+
+main:has([data-hermes-full-bleed]) {
+  padding-bottom: 0;
+}
+
+/* トップと 404: モバイルではメニュー（サイドバー）を使い、広い画面ではサイドバーを出さない。
+   対象のページは、ルートの要素に data-hermes-menu-only を付ける。 */
+@media (min-width: 50rem) {
+  html:has([data-hermes-menu-only]) {
+    --sl-content-inline-start: 0rem;
+  }
+
+  html:has([data-hermes-menu-only]) .page > .sidebar {
+    display: none;
+  }
+}
+
+/* 自作ページで共通に使う、横幅をそろえる入れ物 */
+.hd-wrap {
+  width: 100%;
+  max-width: calc(var(--hd-page-width) + 2 * var(--hd-page-gutter));
+  margin-inline: auto;
+  padding-inline: var(--hd-page-gutter);
+}
+
+/* 欧文の表示用フォントを当てる場所（数字・サイト名） */
+.hd-display {
+  font-family: var(--hd-font-display);
+  font-weight: bold;
+  letter-spacing: 0.01em;
+  font-variant-numeric: lining-nums;
+}
+
+/* からし色の小さな印。「新しい・変わった」の合図だけに使う */
+.hd-mark {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--hd-radius-small);
+  padding: 0.0625rem 0.4375rem;
+  background-color: var(--hd-mustard);
+  color: var(--hd-on-mustard);
+  font-size: 0.6875rem;
+  font-weight: bold;
+  line-height: 1.6;
+  white-space: nowrap;
+}

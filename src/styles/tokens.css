@@ -1,0 +1,198 @@
+/* デザイントークン。
+   基調は 墨（ほぼ黒の紺）・紙（白）・コバルト。差し色は からし 1 色で、「新しい・変わった」の合図だけに使う。
+   ここで決めた値を Starlight のカスタムプロパティ（--sl-*）へ流し込む。
+   Starlight の層（@layer starlight.*）より後に効かせるため、層に入れずに書く。 */
+
+/* 欧文の表示用フォント（サイト名・大きな欧文・数字だけに使う。本文には使わない）。
+   Sofia Sans Extra Condensed（SIL OFL 1.1）を基本ラテンだけに絞り、太さを 500〜800 に限ったもの。約 16KB。
+   ライセンス文は public/fonts/OFL-SofiaSans.txt。 */
+@font-face {
+  font-family: "Sofia Sans Extra Condensed";
+  src: url("/fonts/sofia-sans-extra-condensed-latin-subset.woff2") format("woff2");
+  font-weight: 500 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0, U+00B7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+203A,
+    U+2192;
+}
+
+:root,
+::backdrop {
+  /* 墨 ─ 暗い面。数字が小さいほど明るい */
+  --hd-ink-1000: #000000;
+  --hd-ink-950: #05070d;
+  --hd-ink-900: #0a0d17;
+  --hd-ink-850: #0f1321;
+  --hd-ink-800: #151a2c;
+  --hd-ink-700: #1e243a;
+  --hd-ink-600: #2c3350;
+  --hd-ink-500: #5a6282;
+  --hd-ink-400: #8f97b5;
+  --hd-ink-300: #c5cade;
+  --hd-ink-200: #e8ebf5;
+
+  /* 紙 ─ 明るい面 */
+  --hd-paper: #ffffff;
+  --hd-paper-shade: #f4f5f9;
+  --hd-paper-line: #e3e6ef;
+  --hd-paper-line-strong: #c9cddb;
+
+  /* コバルト ─ アプリのロゴの青と地続き */
+  --hd-cobalt: #2116ff;
+  --hd-cobalt-bright: #4d48ff;
+  --hd-cobalt-soft: #94a3ff;
+  --hd-cobalt-pale: #c7cfff;
+  --hd-cobalt-deep: #14125c;
+  --hd-cobalt-tint: #e6e8ff;
+
+  /* からし ─ 差し色。塗りで使い、上の文字は墨 */
+  --hd-mustard: #e0b23a;
+  --hd-on-mustard: #1b1500;
+
+  /* 文字 */
+  --hd-font-display: "Sofia Sans Extra Condensed", "Helvetica Neue", Arial,
+    "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --sl-font: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP",
+    sans-serif;
+
+  /* 角丸: 小さな操作部品 / 面 / アプリのウィンドウを模した図 */
+  --hd-radius-small: 4px;
+  --hd-radius-medium: 8px;
+  --hd-radius-large: 14px;
+
+  /* 余白の段階 */
+  --hd-space-1: 0.25rem;
+  --hd-space-2: 0.5rem;
+  --hd-space-3: 0.75rem;
+  --hd-space-4: 1rem;
+  --hd-space-5: 1.5rem;
+  --hd-space-6: 2rem;
+  --hd-space-7: 3rem;
+  --hd-space-8: 4.5rem;
+  --hd-space-9: 7rem;
+
+  /* 自作ページ（トップ・入口ページ）の横幅 */
+  --hd-page-width: 72rem;
+  --hd-page-gutter: clamp(1rem, 4vw, 2.5rem);
+
+  /* 意味で使う色（ダーク） */
+  --hd-surface: var(--hd-ink-900);
+  --hd-surface-raised: var(--hd-ink-850);
+  --hd-surface-sunken: var(--hd-ink-950);
+  --hd-surface-tint: var(--hd-ink-800);
+  --hd-line: var(--hd-ink-700);
+  --hd-line-strong: var(--hd-ink-600);
+  --hd-text: var(--hd-ink-300);
+  --hd-text-strong: var(--hd-paper);
+  --hd-text-muted: var(--hd-ink-400);
+  --hd-link: var(--hd-cobalt-soft);
+  --hd-focus: var(--hd-cobalt-pale);
+  --hd-current-bar: var(--hd-cobalt-bright);
+  --hd-current-surface: color-mix(in srgb, var(--hd-cobalt) 22%, transparent);
+
+  /* Starlight への流し込み（ダーク） */
+  --sl-color-white: var(--hd-paper);
+  --sl-color-gray-1: var(--hd-ink-200);
+  --sl-color-gray-2: var(--hd-ink-300);
+  --sl-color-gray-3: var(--hd-ink-400);
+  --sl-color-gray-4: var(--hd-ink-500);
+  --sl-color-gray-5: var(--hd-ink-600);
+  --sl-color-gray-6: var(--hd-ink-800);
+  --sl-color-black: var(--hd-ink-900);
+
+  --sl-color-accent-low: var(--hd-cobalt-deep);
+  --sl-color-accent: var(--hd-cobalt-bright);
+  --sl-color-accent-high: var(--hd-cobalt-pale);
+  --sl-color-text-accent: var(--hd-cobalt-soft);
+  --sl-color-text-invert: var(--hd-paper);
+  --sl-color-bg-accent: var(--hd-cobalt);
+
+  --sl-color-bg: var(--hd-surface);
+  --sl-color-bg-nav: var(--hd-surface-sunken);
+  --sl-color-bg-sidebar: var(--hd-surface);
+  --sl-color-bg-inline-code: var(--hd-ink-700);
+  --sl-color-hairline-light: var(--hd-line-strong);
+  --sl-color-hairline: var(--hd-line);
+  --sl-color-hairline-shade: var(--hd-line);
+  --sl-color-backdrop-overlay: rgb(0 0 0 / 0.7);
+
+  /* コールアウトの色相を、墨と青の調子に寄せる */
+  --sl-hue-blue: 238;
+  --sl-hue-purple: 222;
+  --sl-hue-orange: 43;
+  --sl-hue-red: 350;
+
+  /* 文字の大きさと行送り。日本語の長い本文に合わせ、行送りを広めに取る */
+  --sl-text-h1: 1.875rem;
+  --sl-text-h2: 1.4375rem;
+  --sl-text-h3: 1.1875rem;
+  --sl-text-h4: 1.0625rem;
+  --sl-text-h5: 1rem;
+  --sl-line-height: 1.85;
+  --sl-line-height-headings: 1.4;
+
+  /* 骨格 */
+  --sl-content-width: 46rem;
+  --sl-sidebar-width: 17.5rem;
+  --sl-content-gap-y: 1.125rem;
+}
+
+:root[data-theme="light"],
+[data-theme="light"] ::backdrop {
+  /* 意味で使う色（ライト） */
+  --hd-surface: var(--hd-paper);
+  --hd-surface-raised: var(--hd-paper);
+  --hd-surface-sunken: var(--hd-paper);
+  --hd-surface-tint: var(--hd-paper-shade);
+  --hd-line: var(--hd-paper-line);
+  --hd-line-strong: var(--hd-paper-line-strong);
+  --hd-text: #2a3048;
+  --hd-text-strong: var(--hd-ink-900);
+  --hd-text-muted: #535b78;
+  --hd-link: var(--hd-cobalt);
+  --hd-focus: var(--hd-cobalt);
+  --hd-current-bar: var(--hd-cobalt);
+  --hd-current-surface: var(--hd-cobalt-tint);
+
+  /* Starlight への流し込み（ライト。灰色の段階は明暗が逆になる） */
+  --sl-color-white: var(--hd-ink-900);
+  --sl-color-gray-1: var(--hd-ink-800);
+  --sl-color-gray-2: #2a3048;
+  --sl-color-gray-3: #535b78;
+  --sl-color-gray-4: #8a91aa;
+  --sl-color-gray-5: var(--hd-paper-line-strong);
+  --sl-color-gray-6: #e9ecf3;
+  --sl-color-gray-7: var(--hd-paper-shade);
+  --sl-color-black: var(--hd-paper);
+
+  --sl-color-accent-low: var(--hd-cobalt-tint);
+  --sl-color-accent: var(--hd-cobalt);
+  --sl-color-accent-high: #160eb8;
+  --sl-color-text-accent: var(--hd-cobalt);
+  --sl-color-text-invert: var(--hd-paper);
+  --sl-color-bg-accent: var(--hd-cobalt);
+
+  --sl-color-bg: var(--hd-surface);
+  --sl-color-bg-nav: var(--hd-paper);
+  --sl-color-bg-sidebar: var(--hd-paper);
+  --sl-color-bg-inline-code: #e9ecf3;
+  --sl-color-hairline-light: var(--hd-paper-line);
+  --sl-color-hairline: var(--hd-paper-line);
+  --sl-color-hairline-shade: var(--hd-paper-line);
+  --sl-color-backdrop-overlay: rgb(10 13 23 / 0.55);
+}
+
+@media (min-width: 50em) {
+  :root {
+    --sl-text-h1: 2.25rem;
+    --sl-text-h2: 1.5625rem;
+    --sl-text-h3: 1.25rem;
+    --sl-text-h4: 1.0625rem;
+  }
+}
+
+@media (min-width: 72rem) {
+  :root {
+    --sl-content-pad-x: 2rem;
+  }
+}

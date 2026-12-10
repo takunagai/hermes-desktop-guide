@@ -36,9 +36,9 @@ ${options.body ?? ""}
 
 test("WikiLink、アンカー、コールアウトを変換し、コードフェンス内は保持する", () => {
   const fixture = createFixture();
-  writePage(fixture.vaultDir, "00_ホーム.md", {
-    title: "ホーム",
-    slug: "index",
+  writePage(fixture.vaultDir, "02_ガイド/01_はじめに.md", {
+    title: "はじめに",
+    slug: "guides/intro",
     body: `[[01_設定/01_モデル#メインモデル|モデル]]
 
 > [!warning] 注意
@@ -58,11 +58,31 @@ test("WikiLink、アンカー、コールアウトを変換し、コードフェ
 
   preprocess({ vaultDir: fixture.vaultDir, outDir: fixture.outDir });
 
-  const generated = fs.readFileSync(path.join(fixture.outDir, "index.md"), "utf-8");
+  const generated = fs.readFileSync(path.join(fixture.outDir, "guides", "intro.md"), "utf-8");
   assert.match(generated, /\[モデル\]\(\/settings\/models\/#メインモデル\)/);
   assert.match(generated, /:::caution\[注意\]\n\*\*確認\*\*してから進む。\n:::/);
   assert.match(generated, /\[\[01_設定\/01_モデル\]\]/);
   assert.match(generated, /> \[!warning\] 変換しない/);
+});
+
+test("slug が index のノートは出力せず、WikiLink の行き先としては / に解決する", () => {
+  const fixture = createFixture();
+  writePage(fixture.vaultDir, "00_ホーム.md", {
+    title: "ホーム",
+    slug: "index",
+  });
+  writePage(fixture.vaultDir, "01_設定/01_モデル.md", {
+    title: "モデル",
+    slug: "settings/models",
+    body: "[[00_ホーム|トップ]]へ戻る。",
+  });
+
+  preprocess({ vaultDir: fixture.vaultDir, outDir: fixture.outDir });
+
+  // トップページは src/pages/index.astro が描くので、コンテンツとしては出力しない。
+  assert.ok(!fs.existsSync(path.join(fixture.outDir, "index.md")));
+  const generated = fs.readFileSync(path.join(fixture.outDir, "settings", "models.md"), "utf-8");
+  assert.match(generated, /\[トップ\]\(\/\)/);
 });
 
 test("チュートリアル系フォルダを tutorials へ振り分け、コレクション跨ぎWikiLinkを解決する", () => {

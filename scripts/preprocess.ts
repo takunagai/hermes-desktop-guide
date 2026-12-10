@@ -11,6 +11,9 @@ const SLUG_PATTERN = /^(?:index|[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-
 // チュートリアル系コレクション（StarlightPage ラップで描画する動的ルート）へ振り分ける
 // vault トップフォルダのラベル。番号プレフィックス（例 09_）を除いた名前で判定するので、
 // フォルダ再採番に強い。出力先だけが変わり、WikiLink registry は全 vault で1つに保つ。
+// トップページの slug。Astro のページとして作るので、コンテンツとしては出力しない。
+const HOME_SLUG = "index";
+
 const TUTORIAL_FOLDER_LABELS = new Set(["入門コース", "概念解説", "実践レシピ"]);
 
 function stripNumericPrefix(folderName: string): string {
@@ -379,14 +382,21 @@ export function preprocess({
   }
 
   let tutorialCount = 0;
+  let skippedCount = 0;
   for (const { page, content, outDir: destDir } of generated) {
+    // トップページは src/pages/index.astro が描く。vault に slug: index のノートが残っていても
+    // 出力しない（WikiLink の解決先としては "/" のまま有効）。
+    if (page.slug === HOME_SLUG) {
+      skippedCount += 1;
+      continue;
+    }
     if (destDir === tutorialsOutDir) tutorialCount += 1;
     const destination = path.join(destDir, destinationRelativePath(page));
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.writeFileSync(destination, content, "utf-8");
   }
 
-  const docsCount = pages.length - tutorialCount;
+  const docsCount = pages.length - tutorialCount - skippedCount;
   console.log(
     `Successfully preprocessed ${pages.length} Markdown files ` +
       `(${docsCount} → ${outDir}, ${tutorialCount} → ${tutorialsOutDir}).`,
@@ -398,7 +408,9 @@ const isMainModule =
 
 if (isMainModule) {
   try {
-    preprocess();
+    // HERMES_VAULT_DIR を指定すると、別の場所の vault から生成する（合流前の確認用）。
+    const vaultDirOverride = process.env.HERMES_VAULT_DIR;
+    preprocess(vaultDirOverride ? { vaultDir: path.resolve(vaultDirOverride) } : {});
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;

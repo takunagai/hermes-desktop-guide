@@ -1,19 +1,28 @@
 // @ts-check
 import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { unified } from "@astrojs/markdown-remark";
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
-import remarkHomeDirectoryGrid from "./scripts/remark-home-directory-grid.ts";
+import remarkFigureCaption from "./scripts/remark-figure-caption.ts";
 
 const editorialAssets = fileURLToPath(new URL("./src/assets/editorial", import.meta.url));
-const screenshotAssets = fileURLToPath(new URL("./src/assets/screenshots", import.meta.url));
+// HERMES_SCREENSHOTS_DIR を指定すると、別の場所の画面写真を使う（HERMES_VAULT_DIR と組で、合流前の確認用）。
+const screenshotAssets = process.env.HERMES_SCREENSHOTS_DIR
+  ? path.resolve(process.env.HERMES_SCREENSHOTS_DIR)
+  : fileURLToPath(new URL("./src/assets/screenshots", import.meta.url));
 
 const isProduction = process.env.NODE_ENV === "production";
 // Google Analytics (GA4) 測定ID。HTMLに露出する公開値のため直書きで問題ない。
 const GA_MEASUREMENT_ID = "G-2CQLJNTXY0";
 // OGP / Twitter カード画像の絶対URL（site と同一ドメイン配下の静的アセット）。
 const OG_IMAGE_URL = "https://hermes.ai-deck.app/og-image.jpg";
+// 欧文の表示用フォント（サイト名・数字）。全ページのヘッダーで使うので先読みする。
+const DISPLAY_FONT_URL = "/fonts/sofia-sans-extra-condensed-latin-subset.woff2";
+// ブラウザーの枠の色。ダークの地の色（src/styles/tokens.css の --hd-ink-900）に合わせる。
+const THEME_COLOR = "#0a0d17";
 
 // 本番ビルドのみ gtag を出力する。Starlightは View Transitions を使うため
 // send_page_view: false にし、astro:page-load で手動 page_view を発火して
@@ -63,6 +72,25 @@ const preprocessIntegration = () => ({
   },
 });
 
+/**
+ * vault にある slug を集める（リダイレクトを出してよいかの判定に使う）。
+ * frontmatter の slug 行だけを読む。
+ * @returns {Set<string>}
+ */
+function collectVaultSlugs() {
+  const vaultDir = path.resolve(process.env.HERMES_VAULT_DIR ?? "vault");
+  /** @type {Set<string>} */
+  const slugs = new Set();
+  if (!fs.existsSync(vaultDir)) return slugs;
+  for (const entry of fs.readdirSync(vaultDir, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith(".md")) continue;
+    const content = fs.readFileSync(path.join(entry.parentPath, entry.name), "utf-8");
+    const match = content.match(/^slug:\s*['"]?([a-z0-9/-]+)['"]?\s*$/m);
+    if (match) slugs.add(match[1]);
+  }
+  return slugs;
+}
+
 const legacyRedirects = {
   "/01_設定/01_モデル": "/settings/models/",
   "/01_設定/02_チャット": "/settings/chat/",
@@ -92,6 +120,25 @@ const legacyRedirects = {
   "/basics/workspace-files": "/learn/workspace/",
 };
 
+// v1.0.0 対応で廃止したページ（旧ダッシュボード）。新しいページへ送る。
+// 旧ページが vault に残っている間は同じ URL がぶつかるので、
+// 「旧ページが無く、送り先がある」ときだけリダイレクトを出す。
+const retiredPageRedirects = {
+  "dashboard/profiles": "agents/overview",
+  "dashboard/skills-hub": "market/overview",
+  "dashboard/artifacts": "library/overview",
+  "dashboard/bots": "chat/group-chats",
+};
+
+const vaultSlugs = collectVaultSlugs();
+const activeRetiredRedirects = Object.fromEntries(
+  Object.entries(retiredPageRedirects)
+    .filter(
+      ([retiredSlug, targetSlug]) => !vaultSlugs.has(retiredSlug) && vaultSlugs.has(targetSlug),
+    )
+    .map(([retiredSlug, targetSlug]) => [`/${retiredSlug}`, `/${targetSlug}/`]),
+);
+
 export default defineConfig({
   site: "https://hermes.ai-deck.app",
   image: {
@@ -109,7 +156,7 @@ export default defineConfig({
   },
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkHomeDirectoryGrid],
+      remarkPlugins: [remarkFigureCaption],
     }),
   },
   integrations: [
@@ -117,7 +164,7 @@ export default defineConfig({
     starlight({
       title: "Hermes Desktop ガイド",
       description:
-        "Hermes Desktopの導入、基本操作、設定、安全な運用、トラブル解決を日本語でまとめた非公式ガイド。",
+        "Hermes Desktop の画面ごとの使い方、全設定項目、入門コース、トラブル解決を日本語でまとめた非公式ガイド。",
       favicon: "/favicon.svg",
       locales: {
         root: {
@@ -126,7 +173,7 @@ export default defineConfig({
         },
       },
       // ヘッダーのソーシャルリンクはこのガイド自身のリポジトリを指す。
-      // 公式リポジトリ（NousResearch/hermes-agent）への導線はリファレンス「公式リンク集」で確保する。
+      // 公式リポジトリ（NousResearch/hermes-agent）への導線はリファレンス「公式リンク集」とフッターで確保する。
       social: [
         {
           icon: "github",
@@ -134,14 +181,20 @@ export default defineConfig({
           href: "https://github.com/takunagai/hermes-desktop-guide",
         },
       ],
-      customCss: ["./src/styles/starlight.css"],
+      // 役割で分けた 3 枚: トークン / サイトの枠 / 本文。部品固有の装飾は各コンポーネントの <style> にある。
+      customCss: ["./src/styles/tokens.css", "./src/styles/chrome.css", "./src/styles/prose.css"],
       components: {
-        Hero: "./src/components/Hero.astro",
-        PageTitle: "./src/components/PageTitle.astro",
+        Header: "./src/components/Header.astro",
         SiteTitle: "./src/components/SiteTitle.astro",
+        Sidebar: "./src/components/Sidebar.astro",
+        PageTitle: "./src/components/PageTitle.astro",
+        MarkdownContent: "./src/components/MarkdownContent.astro",
         Footer: "./src/components/Footer.astro",
         Search: "./src/components/Search.astro",
       },
+      // サイドバーと前後のページ送りは、src/data/navigation.ts から作る（src/routeData.ts）。
+      // ここに sidebar を書かない。
+      routeMiddleware: "./src/routeData.ts",
       tableOfContents: {
         minHeadingLevel: 2,
         maxHeadingLevel: 3,
@@ -150,80 +203,22 @@ export default defineConfig({
       pagefind: true,
       credits: false,
       disable404Route: true,
-      sidebar: [
-        {
-          slug: "index",
-          label: "ホーム",
-        },
-        // 入門コース・概念解説・実践レシピは tutorials コレクション（動的ルート）のため
-        // docsLoader の autogenerate 対象外。手動エントリで最上部に配置（設計判断 B-1）。
-        {
-          label: "入門コース",
-          items: [
-            { label: "1. Hermes Desktop の世界", link: "/learn/world/" },
-            { label: "2. インストールと初回起動", link: "/learn/install/" },
-            { label: "3. 最初のチャットを成功させる", link: "/learn/first-chat/" },
-            { label: "4. ワークスペースで作業する", link: "/learn/workspace/" },
-            { label: "5. モデルとプロバイダーを整える", link: "/learn/models/" },
-            { label: "6. 安全に使う設定", link: "/learn/safety/" },
-            { label: "7. MCP で能力を広げる（入門）", link: "/learn/mcp/" },
-            { label: "8. スキルとプロファイルを使う", link: "/learn/skills/" },
-          ],
-        },
-        {
-          label: "概念解説",
-          items: [
-            { label: "アーキテクチャ", link: "/concepts/architecture/" },
-            { label: "セッション・メモリ・コンテキスト", link: "/concepts/sessions-memory/" },
-            { label: "スキルとツールの違い", link: "/concepts/skills-vs-tools/" },
-            { label: "MCP とは何か", link: "/concepts/mcp/" },
-          ],
-        },
-        {
-          label: "実践レシピ",
-          items: [
-            { label: "自分のスキルを作る", link: "/recipes/custom-skills/" },
-            { label: "MCP サーバー追加の実践", link: "/recipes/mcp-advanced/" },
-            { label: "メモリとコンテキスト運用", link: "/recipes/memory-tuning/" },
-            { label: "スケジュール自動化", link: "/recipes/schedule-automation/" },
-          ],
-        },
-        {
-          label: "設定",
-          collapsed: false,
-          items: [{ autogenerate: { directory: "settings" } }],
-        },
-        {
-          label: "ダッシュボード",
-          items: [{ autogenerate: { directory: "dashboard" } }],
-        },
-        {
-          label: "連携・チャネル",
-          items: [{ autogenerate: { directory: "channels" } }],
-        },
-        {
-          label: "ガイド",
-          items: [{ autogenerate: { directory: "guides" } }],
-        },
-        {
-          label: "トラブルシューティング",
-          items: [{ autogenerate: { directory: "troubleshooting" } }],
-        },
-        {
-          label: "基本操作",
-          items: [{ autogenerate: { directory: "basics" } }],
-        },
-        {
-          label: "リファレンス",
-          items: [{ autogenerate: { directory: "reference" } }],
-        },
-      ],
       head: [
         {
           tag: "meta",
           attrs: {
             name: "theme-color",
-            content: "#4f46e5",
+            content: THEME_COLOR,
+          },
+        },
+        {
+          tag: "link",
+          attrs: {
+            rel: "preload",
+            href: DISPLAY_FONT_URL,
+            as: "font",
+            type: "font/woff2",
+            crossorigin: true,
           },
         },
         // OGP / Twitter カード画像（Starlight は og:image を出さないため補う）。
@@ -244,7 +239,7 @@ export default defineConfig({
           attrs: {
             property: "og:image:alt",
             content:
-              "ヘッドホンを着けた少女と、翼の帽子とカドゥケウスを持つヘルメス神を描いたイラスト",
+              "黒地に青いリボンが舞う中、ヘッドホンを着けた少女が手を差し伸べるインク画と「Hermes Desktop ガイド」の題字",
           },
         },
         {
@@ -255,7 +250,7 @@ export default defineConfig({
       ],
     }),
   ],
-  redirects: legacyRedirects,
+  redirects: { ...legacyRedirects, ...activeRetiredRedirects },
   vite: {
     resolve: {
       alias: {

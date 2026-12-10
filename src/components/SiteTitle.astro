@@ -1,112 +1,90 @@
 ---
-import { getEntry } from "astro:content";
+// サイト名と、対応している Hermes Desktop のバージョン。
+// バージョンは「バージョンと調査根拠」ページの frontmatter から取る（手書きしない）。
+import { getSiteVersionInfo } from "../lib/site-version";
 
-const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
-const versionReference = await getEntry("docs", "reference/version-evidence");
-const hermesVersion = versionReference?.data.hermes_version;
+const { siteTitleHref } = Astro.locals.starlightRoute;
+const versionInfo = await getSiteVersionInfo();
 ---
 
-<div class="site-identity">
-  <a href={siteTitleHref} class="site-title sl-flex" aria-label={siteTitle}>
-    <span class="site-name" translate="no">
-      <span class="site-name-full">{siteTitle}</span>
-      <span class="site-name-compact" aria-hidden="true">Hermes</span>
-    </span>
+<div class="hd-identity">
+  <a href={siteTitleHref} class="hd-site-title" aria-label="Hermes Desktop ガイド ─ トップへ">
+    <span class="hd-site-name hd-display" translate="no">Hermes Desktop</span>
+    <span class="hd-site-kind">ガイド</span>
   </a>
 
   {
-    hermesVersion && (
+    versionInfo && (
       <a
-        class="version-badge print:hidden"
-        href="/reference/version-evidence/"
-        aria-label={`対応 v${hermesVersion} ─ このサイトのHermes Desktop対応バージョン。調査根拠を開く`}
+        class="hd-version print:hidden"
+        href={versionInfo.href}
+        aria-label={`Hermes Desktop v${versionInfo.version} に対応。調査の根拠を開く`}
       >
-        <span class="version-label">対応</span>
-        <span>v{hermesVersion}</span>
+        <span class="hd-display">v{versionInfo.version}</span>
+        <span class="hd-version-label">対応</span>
       </a>
     )
   }
 </div>
 
 <style>
-  @layer starlight.core {
-    .site-identity {
-      display: flex;
-      align-items: center;
-      min-width: 0;
-      gap: clamp(0.5rem, 1.2vw, 0.875rem);
-    }
+  .hd-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
 
-    .site-title {
-      align-items: center;
-      min-width: 0;
-      gap: var(--sl-nav-gap);
-      color: var(--sl-color-text-accent);
-      font-size: var(--sl-text-h4);
-      font-weight: 750;
-      letter-spacing: -0.02em;
-      text-decoration: none;
-      white-space: nowrap;
-    }
+  .hd-site-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-width: 0;
+    color: var(--hd-text-strong);
+    text-decoration: none;
+    white-space: nowrap;
+  }
 
-    .site-name {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+  .hd-site-name {
+    font-size: 1.625rem;
+    line-height: 1;
+    letter-spacing: 0.015em;
+  }
 
-    .site-name-compact {
+  .hd-site-kind {
+    font-size: var(--sl-text-xs);
+    font-weight: bold;
+    color: var(--hd-text-muted);
+  }
+
+  .hd-version {
+    display: inline-flex;
+    flex: none;
+    align-items: baseline;
+    gap: 0.3rem;
+    border: 1px solid var(--hd-line-strong);
+    border-radius: var(--hd-radius-small);
+    padding: 0.1875rem 0.5rem 0.125rem;
+    color: var(--hd-text-strong);
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .hd-version-label {
+    font-size: 0.6875rem;
+    font-weight: bold;
+    color: var(--hd-text-muted);
+  }
+
+  .hd-version:hover {
+    border-color: var(--hd-current-bar);
+  }
+
+  @media (max-width: 26rem) {
+    .hd-version-label {
       display: none;
-    }
-
-    .version-badge {
-      display: inline-flex;
-      flex: none;
-      align-items: center;
-      gap: 0.4rem;
-      border: 1px solid var(--sl-color-hairline-light);
-      padding: 0.28rem 0.48rem;
-      background: var(--sl-color-bg-nav);
-      color: var(--sl-color-gray-2);
-      font-family: var(--__sl-font-mono);
-      font-size: 0.6875rem;
-      font-weight: 650;
-      letter-spacing: 0.04em;
-      line-height: 1;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .version-label {
-      color: var(--sl-color-gray-2);
-      font-family: var(--sl-font);
-      font-size: 0.625rem;
-      letter-spacing: 0;
-    }
-
-    .version-badge:hover {
-      border-color: var(--sl-color-accent);
-      background: var(--sl-color-accent-low);
-      color: var(--sl-color-accent-high);
-    }
-
-    .version-badge:focus-visible {
-      outline: 2px solid var(--sl-color-accent-high);
-      outline-offset: 0.2rem;
-    }
-
-    @media (max-width: 34rem) {
-      .site-name-full {
-        display: none;
-      }
-
-      .site-name-compact {
-        display: inline;
-      }
-
-      .version-label {
-        display: none;
-      }
     }
   }
 </style>
