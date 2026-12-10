@@ -2,7 +2,7 @@
 title: MCPとは何か、なぜ慎重に扱うか
 description: 外部のツールを取り込む MCP（Model Context Protocol）の仕組みと、信頼の境界を広げるがゆえに慎重さが要る理由を、概念から理解します。
 slug: concepts/mcp
-goal: MCP がどういう仕組みで外部ツールを取り込むかを説明し、なぜ信頼性の判断が必要かを理解したうえで、安全に使える。
+goal: MCP がどういう仕組みで外部ツールを取り込むかを説明し、なぜ信頼性の判断が必要かを理解したうえで、安全に使えます。
 tags:
   - hermes
   - concepts

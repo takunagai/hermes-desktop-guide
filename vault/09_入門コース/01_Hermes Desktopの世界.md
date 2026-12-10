@@ -3,10 +3,10 @@ title: Hermes Desktop の世界
 description: Hermes Desktop とは何か、何ができるのか、ウィンドウの各部は何をする場所かを 10 分でつかむ入門コース最初の章。
 slug: learn/world
 chapter: 1
-goal: Hermes Desktop の全体像と画面の地図を把握し、このコースをどの順に進めればよいかを判断できる。
+goal: Hermes Desktop の全体像と画面の地図を把握し、このコースをどの順に進めればよいかを判断できます。
 prerequisite:
-  - 特別な前提知識は不要
-  - Hermes Desktop を未インストールでも読み進められる
+  - 特別な前提知識は不要です
+  - Hermes Desktop を未インストールでも読み進められます
 tags:
   - hermes
   - learn

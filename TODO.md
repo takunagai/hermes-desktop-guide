@@ -1,19 +1,43 @@
 # TODO
 
-## v0.23.6 監査の実機未確認項目（2026-12-03 起票）
+## v1.0.0 の残課題（2026-12-11 起票）
 
-v0.23.6 追従（コミット `377db95`）で、実機で確かめられずソース根拠・「未確認」と書いた、または書かなかった項目。実機で確かめたら該当ページを直し、`status` と本文の注記を更新する。
+v1.0.0（実機コミット `2e0157dd`、確認日 2026-12-10）への全面書き直しで残した項目。実機で確かめたら該当ページを直し、`status` と本文の注記を更新する。
 
-- [ ] 受信トレイが VPS 接続ではナビに出ない理由（This device では出る。バックエンドの `inbox.list` 応答を確認）
-  - `vault/11_実践レシピ/04_スケジュール自動化.md`、`vault/09_入門コース/03_最初のチャットを成功させる.md`
-- [ ] 「Transfer to Hermes Cloud」の実行結果（Undo、ボットが停止状態で移ること）
-  - `vault/03_設定/22_バックアップと移行.md`
-- [ ] Webapp（Hermes Cloud 配信）で開いたときの表示差（ナビのラベル「バックアップ」、Transfer カード非表示）
-  - `vault/03_設定/22_バックアップと移行.md`、`vault/06_リファレンス/01_全設定項目索引.md`
-- [ ] ステータスバーのプロンプトキャッシュ表示「キャッシュ有効 · 残り時間」/「キャッシュ切れ」を撮影
-  - `vault/03_設定/03_外観.md`（ステータスバー節）
-- [ ] モデルピッカーの倍率チップ「N×」と基準行（Nous のウィンドウ制プランのみ）─ 未記載。確認できたら `vault/03_設定/01_モデル.md` に追記
-- [ ] 承認カードの新種「フォルダーアクセスが必要です」「サイトへのアクセスが必要です」（サンドボックス有効時）─ 未記載。確認できたら `vault/03_設定/05_安全性.md` に追記
+### `status: needs-review` のページ（4 ページ）
+
+一覧は `rg -l 'status: needs-review' vault` で出る。
+
+- [ ] MCP サーバーがフォーム入力を求めたときの画面（`vault/03_設定/12_MCP.md`）
+- [ ] 新しいインターフェースで受信トレイと Webhook の画面を開く入口（`vault/17_ライブラリとルーティン/03_受信トレイとWebhook.md`）
+- [ ] 停止通知（「バックエンドが停止しました」「keeps crashing」）と `hermes desktop --build-only --force-build` の実機確認（`vault/05_トラブルシューティング/01_問題の切り分け.md`）
+- [ ] 「未確認」と書いた欄 約 20 の確認（`vault/06_リファレンス/01_全設定項目索引.md`。`rg -n '未確認' vault/06_リファレンス/01_全設定項目索引.md` で出る）。確認できた項目から埋め、全て埋まったら `status` を `verified` にする
+
+### 撮れていない画面
+
+撮影済みの一覧は `src/assets/screenshots/manifest.md`。次の画面は未撮影で、本文に画像が無い（撮影手順は `/hermes-version-update` の Phase 2）。
+
+- [ ] プラグインの設定
+- [ ] エージェントのページの 名前と色、会話スタイル、音声、メモリ、AI プロバイダーとキー、スキル、プラグイン、ウェブサイトのログイン、ワークスペース、実行と制限
+- [ ] ルーティンの詳細
+- [ ] 受信トレイ
+- [ ] Webhook
+- [ ] 初回起動
+- [ ] Hermes Cloud のマシン一覧
+- [ ] Web アクセス
+- [ ] ローカルモデル
+
+### 図の描き直し
+
+- [ ] `public/diagrams/` の `architecture.svg`、`layers.svg`、`session-flow.svg`、`session-lifecycle.svg` は旧語（プロファイル、セッション、ゲートウェイなど）を含むため、本文から外した。参照が 0 件であることは `rg 'diagrams/' vault src` で確認済み（残っている参照は `mcp.svg` と `skills-tools.svg` のみ）。必要な図を新しい用語で描き直して本文に戻すか、不要なら `trash` する。描くときは実装の事実どおりにする
+
+### サイト側
+
+- [ ] 検索結果の件数表示が英語のまま
+- [ ] 幅 50〜66rem で、ヘッダーのセクションのタブが出ない（`src/components/Header.astro` が 66rem 以上でだけ `.hd-header-tabs` を表示する。この幅ではサイドバー上部の切り替えだけが使える）
+- [ ] 入門コースのコードブロックが axe の scrollable-region-focusable に該当する
+- [ ] `public/images/hermes-desktop-settings-view.webp` はどこからも参照されていない。使うか `trash` する
+- [ ] レールの `[` キーでの開閉が、撮影時に反応しなかった。本文（`vault/12_はじめる/01_画面の見方.md`）は「`[` キーで折りたたむ・広げる」と書いているので、実機で再確認して本文か撮影手順を直す
 
 ## Astro 7 へのメジャーアップデート（2026-10-15 起票）
 
@@ -27,7 +51,7 @@ v0.23.6 追従（コミット `377db95`）で、実機で確かめられずソ�
 - [ ] `npx @astrojs/upgrade` で astro / starlight / @astrojs/check を更新
 - [ ] Astro 7 と Starlight 0.40〜0.42 の移行ガイドを確認
 - [ ] 影響箇所を確認
-  - 上書きコンポーネント 5 つ（`PageTitle`、`Search` は標準の複製、`Hero`、`SiteTitle`、`Footer`）
+  - 上書きコンポーネント 7 つ（`astro.config.mjs` の `components`。`Search` は標準の複製）と、`routeMiddleware`（`src/routeData.ts`）によるサイドバー・ページ送りの差し替え
   - Rust コンパイラによる HTML 厳格化、Markdown 処理系（Sätteri）の変更
   - `astro:config:setup` フックの preprocess、callout→Aside 変換
 - [ ] `npm run quality` を通す

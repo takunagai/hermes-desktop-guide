@@ -8,17 +8,19 @@
 
 公開サイト: **https://hermes.ai-deck.app**
 
-[Hermes Desktop](https://github.com/NousResearch/hermes-agent)の導入、基本操作、設定、安全な運用、問題解決を日本語でまとめた非公式ドキュメントサイト。Obsidian Vaultを正本に、Astro Starlightで静的サイト化する。
+[Hermes Desktop](https://github.com/NousResearch/hermes-agent)（v1.0.0 の新しいインターフェース）の導入、画面ごとの使い方、設定、安全な運用、問題解決を日本語でまとめた非公式ドキュメントサイト。Obsidian Vaultを正本に、Astro Starlightで静的サイト化する。全76ページ。
 
 ## 特徴
 
+- アプリの左のレール（チャット / エージェント / 接続 / Hermes Market / ライブラリ / ルーティン / 設定）と同じ並びの画面別ガイド
+- 全設定項目索引（エージェント設定16セクションと全体の設定14画面）
 - Pagefindによる本文・見出し・タグの全文検索
 - モバイル対応のサイドバー、目次、ダークモード
-- キーボード操作と支援技術に配慮したStarlight標準UI
+- Starlight標準の検索・目次・ページ送りを土台に、ヘッダー・サイドバー・トップを作り直した独自の見た目
 - frontmatter `slug`によるフォルダ構成と独立した恒久URL
 - Obsidian WikiLinkとコールアウトの自動変換
 - frontmatter必須項目・slug形式・basename/slug重複・未解決WikiLinkをビルド前に検出
-- 「実機・内容確認日」「対応バージョン／コミット」の表示
+- 「アプリでの場所」「実機・内容確認日」「対応バージョン／コミット」の表示
 
 ## 技術スタック
 
@@ -55,7 +57,7 @@ npm install
 | `npm run lint` | Biomeチェック |
 | `npm run format` | Biomeで整形 |
 | `npm run check` | Astro型チェック |
-| `npm test` | 前処理の自動テスト |
+| `npm test` | 前処理・ナビゲーション・画像キャプションの自動テスト |
 | `npm run check:links` | ビルド済み内部リンク・アンカーを検査 |
 | `npm run quality` | Lint、型、テスト、ビルド、リンク検査を一括実行 |
 | `npm run deploy` | ビルドしてCloudflare Workersへ手動デプロイ |
@@ -72,30 +74,37 @@ src/content/docs/           生成物、gitignore対象。Starlightが直接ル�
 src/content/tutorials/      生成物。09_入門コース・10_概念解説・11_実践レシピの出力先で、
                             src/pages/learn|concepts|recipes/[...slug].astro が描画する
     ↓
-Astro Starlight             ルーティング、ナビ、目次、検索、SEO
+Astro Starlight             ルーティング、目次、検索、SEO
+src/data/navigation.ts      サイドバー、ヘッダーのタブ、入口ページ、ページ送りの定義
     ↓
 dist/                       静的サイトとPagefindインデックス
 ```
 
-どちらの出力先も毎回全削除して再生成するため、直接編集しない。
+どちらの出力先も毎回全削除して再生成するため、直接編集しない。トップページ（`src/pages/index.astro`）は`vault/`のノートではなく、`src/data/home.ts`と`src/data/navigation.ts`から作る。
+
+`HERMES_VAULT_DIR`で別の場所のVaultを、`HERMES_SCREENSHOTS_DIR`で別の場所の画面写真を指せる（合流前の確認用）。
 
 ## Vault構成
 
 ```text
-00_ホーム.md
 02_基本操作/
 03_設定/
 04_ガイド/
 05_トラブルシューティング/
 06_リファレンス/
-07_ダッシュボード/
 08_連携/
 09_入門コース/
 10_概念解説/
 11_実践レシピ/
+12_はじめる/
+13_チャット/
+14_エージェント/
+15_接続/
+16_Hermes Market/
+17_ライブラリとルーティン/
 ```
 
-フォルダとファイルの数字はObsidian内の並び順にだけ使う。公開URLはfrontmatter `slug`から生成する。
+フォルダとファイルの数字はObsidian内の整理用で、サイト上の並びとは対応しない。サイト上の並びは`src/data/navigation.ts`が決める。公開URLはfrontmatter `slug`から生成する。
 
 ```text
 03_設定/12_MCP.md → /settings/mcp/
@@ -107,24 +116,25 @@ dist/                       静的サイトとPagefindインデックス
 
 ```yaml
 ---
-title: MCP
-description: Hermes DesktopでMCPサーバーを設定する方法と安全上の注意。
-slug: settings/mcp
+title: 外観
+description: 色・明るさ・文字サイズ・背景アートワークから、テーマ、フォント、ウィンドウの透過、ペットまで、Hermes Desktop の見た目を整える設定です。
+slug: settings/appearance
 sidebar:
-  order: 12
-tags: [hermes, settings, mcp]
+  order: 3
+app_path: ["設定", "外観"]
+tags: [hermes, settings, appearance]
 audience: [Hermes Desktop利用者]
-platforms: [macOS, Windows, Linux]
 status: verified
-hermes_version: 0.23.6
-hermes_commit: 'a6d60eda'
-verified: '2026-12-03'
+hermes_version: 1.0.0
+hermes_commit: '2e0157dd'
+verified: '2026-12-10'
 ---
 ```
 
 - `title`、`description`、`slug`は必須
 - `slug`はASCII小文字、数字、ハイフン、`/`だけを使う
-- `sidebar.order`はサイドバーと索引の表示順。ファイル名の数字接頭辞とは独立している
+- `app_path`はアプリでの場所（画面を解説するページだけ）。ページの題字の下にパンくずとして出る
+- `sidebar.order`は、`src/data/navigation.ts`の`auto`で集めるグループ（概念解説・実践レシピ・ガイドなど）の並び順にだけ使う。ほかのページの並びは`navigation.ts`が決める。ファイル名の数字接頭辞とも独立している
 - `hermes_commit`は引用符付きの8桁で書く。引用符なしや7桁だとYAMLが数値・指数表記として解釈しうる
 - `draft: true`のページは本番ビルドから除外される
 - `status`は`verified`または`needs-review`
@@ -136,10 +146,10 @@ verified: '2026-12-03'
 
 ```md
 ![](@editorial/editorial-05-girl-subagents.webp)
-![設定 > モデル 画面](@screenshots/settings-models.webp)
+![設定 > 外観 の画面](@screenshots/settings-appearance.webp)
 ```
 
-`@editorial`は`src/assets/editorial/`（挿絵）、`@screenshots`は`src/assets/screenshots/`（実機スクリーンショット）を指す。スクリーンショットの一覧と撮影条件は`src/assets/screenshots/manifest.md`にまとめている。
+`@editorial`は`src/assets/editorial/`（挿絵）、`@screenshots`は`src/assets/screenshots/`（実機スクリーンショット。`HERMES_SCREENSHOTS_DIR`で差し替え可）を指す。画面写真のaltはキャプションとして本文に表示される。スクリーンショットの一覧と撮影条件は`src/assets/screenshots/manifest.md`にまとめている。
 
 ## バージョン追従
 
@@ -151,7 +161,7 @@ Hermes Desktopの新バージョンへの追従は`.claude/skills/hermes-version
 
 ```md
 [[03_設定/12_MCP|MCP]]
-[[03_設定/08_詳細#実行バックエンド|隔離バックエンド]]
+[[03_設定/08_詳細#ターミナルのバックエンド|ターミナルのバックエンド]]
 ```
 
 basenameだけのリンクはVault全体でファイル名が一意な場合のみ解決できる。basename重複、slug重複、未解決リンクは前処理を失敗させる。
@@ -174,7 +184,7 @@ Obsidian記法をStarlight Asideへ変換する。
 
 ## URLとSEO
 
-旧番号付きURLは`astro.config.mjs`で恒久URLへリダイレクトする。本番ドメイン`https://hermes.ai-deck.app`を`site`に設定済みで、canonical、OGP絶対URL、sitemap（`/sitemap-index.xml`）が有効。`public/robots.txt`がsitemapを参照する。
+旧番号付きURLと、v1.0.0対応で廃止した旧ダッシュボードの4ページ（`/dashboard/*`）は`astro.config.mjs`で新しいURLへリダイレクトする。本番ドメイン`https://hermes.ai-deck.app`を`site`に設定済みで、canonical、OGP絶対URL、sitemap（`/sitemap-index.xml`）が有効。`public/robots.txt`がsitemapを参照する。
 
 ## デプロイ
 

@@ -7,8 +7,9 @@ export const SETTINGS_INDEX_FACTS: {
   screenCount: number | undefined;
   itemCount: number | undefined;
 } = {
-  screenCount: undefined,
-  itemCount: undefined,
+  // エージェント設定 16 セクション + 全体の設定 14 画面（2026-12-10、v1.0.0 の索引から）。
+  screenCount: 30,
+  itemCount: 370,
 };
 
 /**
