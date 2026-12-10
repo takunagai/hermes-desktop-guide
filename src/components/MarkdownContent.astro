@@ -1,0 +1,9 @@
+---
+// 本文の入れ物（Starlight の MarkdownContent の上書き）。
+// 標準の入れ物をそのまま使い、画像の拡大表示だけを足す。
+import Default from "@astrojs/starlight/components/MarkdownContent.astro";
+import ImageZoom from "./ImageZoom.astro";
+---
+
+<Default><slot /></Default>
+<ImageZoom />

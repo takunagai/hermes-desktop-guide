@@ -1,0 +1,1022 @@
+---
+// トップページ。Starlight の枠（ヘッダー・検索・テーマ切り替え・モバイルのメニュー）の中に、自作の中身を描く。
+// 文言と行き先のデータ: src/data/home.ts、src/data/site-updates.ts、src/data/navigation.ts。
+import { Image } from "astro:assets";
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import ribbonsIllustration from "../assets/editorial/editorial-21-girl-ribbons.jpg";
+import sofaIllustration from "../assets/editorial/editorial-22-girl-sofa.jpg";
+import Icon from "../components/Icon.astro";
+import AppMap from "../components/home/AppMap.astro";
+import {
+  CHANGELOG_SLUG,
+  HOME_TASKS,
+  OFFICIAL_LINKS_SLUG,
+  SETTINGS_INDEX_FACTS,
+  SETTINGS_INDEX_SLUG,
+  VERSION_EVIDENCE_SLUG,
+} from "../data/home";
+import { HOME_UPDATE_LIMIT, SITE_UPDATES } from "../data/site-updates";
+import { findFirstExistingPage, findGroup, getNavigation } from "../lib/navigation";
+import { getSiteVersionInfo } from "../lib/site-version";
+
+Astro.locals.hermesPage = { kind: "home" };
+
+const navigation = await getNavigation();
+const versionInfo = await getSiteVersionInfo();
+
+const tasks = HOME_TASKS.flatMap((task) => {
+  const page = findFirstExistingPage(navigation, task.slugs);
+  return page ? [{ ...task, href: page.href }] : [];
+});
+
+const settingsIndexPage = navigation.pageBySlug.get(SETTINGS_INDEX_SLUG);
+const changelogPage = navigation.pageBySlug.get(CHANGELOG_SLUG);
+const versionEvidencePage = navigation.pageBySlug.get(VERSION_EVIDENCE_SLUG);
+const officialLinksPage = navigation.pageBySlug.get(OFFICIAL_LINKS_SLUG);
+
+const globalSettingsGroup = findGroup(navigation, "settings");
+const agentSettingsGroup = findGroup(navigation, "agents");
+const courseGroup = findGroup(navigation, "course");
+const learnGroups = ["concepts", "recipes", "guides"].flatMap((groupId) => {
+  const group = findGroup(navigation, groupId);
+  return group ? [group] : [];
+});
+
+const { screenCount, itemCount } = SETTINGS_INDEX_FACTS;
+const updates = SITE_UPDATES.slice(0, HOME_UPDATE_LIMIT);
+
+const frontmatter = {
+  title: "Hermes Desktop ガイド",
+  description:
+    "Hermes Desktop の画面ごとの使い方、全設定項目、入門コース、トラブル解決を日本語でまとめた非公式ガイド。",
+  slug: "index",
+  template: "splash" as const,
+  editUrl: false as const,
+  head: [
+    {
+      tag: "title" as const,
+      content: "Hermes Desktop ガイド ─ 画面と設定を日本語で（非公式）",
+    },
+  ],
+};
+---
+
+<StarlightPage frontmatter={frontmatter} hasSidebar>
+  <div class="home not-content" data-hermes-full-bleed data-hermes-page="home">
+    <!-- 1. ヒーロー -->
+    <section class="hero">
+      <Image
+        class="hero-art"
+        src={ribbonsIllustration}
+        alt=""
+        widths={[640, 960, 1280, 1672]}
+        sizes="(min-width: 60rem) 78vw, 100vw"
+        loading="eager"
+        fetchpriority="high"
+        quality={72}
+      />
+      <div class="hd-wrap hero-inner">
+        <div class="hero-copy">
+          <h1 id="_top">
+            <span class="hero-title hd-display" translate="no">
+              <span>Hermes</span>
+              <span>Desktop</span>
+            </span>
+            <span class="hero-kind">非公式・日本語ガイド</span>
+          </h1>
+          <p class="hero-lead">
+            Hermes Desktop の画面と設定を、実機とソースで確かめて日本語でまとめています。
+          </p>
+
+          <button type="button" class="hero-search" data-hermes-open-search>
+            <Icon name="search" size="1.375rem" />
+            <span>設定名、画面名、やりたいことで探す</span>
+          </button>
+
+          <ul class="hero-ways">
+            <li><a href="#from-app">アプリの画面から探す</a></li>
+            <li><a href="#from-task">やりたいことから探す</a></li>
+          </ul>
+
+          {
+            versionInfo && (
+              <p class="hero-version">
+                <a href={versionInfo.href}>
+                  <span class="hd-display">v{versionInfo.version}</span> に対応
+                  {versionInfo.verified && (
+                    <>
+                      <span class="hero-version-rule" aria-hidden="true" />
+                      <time datetime={versionInfo.verified}>{versionInfo.verified}</time> 確認
+                    </>
+                  )}
+                </a>
+              </p>
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. アプリの画面から探す -->
+    <section class="block" id="from-app" aria-labelledby="from-app-title">
+      <div class="hd-wrap">
+        <header class="block-head">
+          <h2 id="from-app-title">アプリの画面から探す</h2>
+          <p>
+            Hermes Desktop
+            のウィンドウと同じ並びです。いま見ている場所を選ぶと、その画面のページへ進みます。
+          </p>
+        </header>
+        <AppMap navigation={navigation} />
+      </div>
+    </section>
+
+    <!-- 3. やりたいことから探す -->
+    <section class="block" id="from-task" aria-labelledby="from-task-title">
+      <div class="hd-wrap">
+        <header class="block-head">
+          <h2 id="from-task-title">やりたいことから探す</h2>
+        </header>
+        <ul class="tasks">
+          {
+            tasks.map((task) => (
+              <li>
+                <a href={task.href}>
+                  <span class="task-text">
+                    <span class="task-label">
+                      {task.label}
+                      {task.highlight && <span class="hd-mark">{task.highlight}</span>}
+                    </span>
+                    <span class="task-description">{task.description}</span>
+                  </span>
+                  <Icon name="chevron-right" size="1.25rem" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. 全設定項目索引 -->
+    {
+      settingsIndexPage && (
+        <section class="index-band" aria-labelledby="settings-index-title">
+          <div class="hd-wrap index-band-inner">
+            <div class="index-band-copy">
+              <h2 id="settings-index-title">全設定項目索引</h2>
+              <p>
+                全体の設定とエージェントごとの設定を、項目の名前から引けます。どの項目も、実機の画面とソースの両方で確かめてから載せています。
+              </p>
+              {(screenCount !== undefined || itemCount !== undefined) && (
+                <dl class="index-band-facts">
+                  {screenCount !== undefined && (
+                    <div>
+                      <dt>設定の画面</dt>
+                      <dd class="hd-display">{screenCount}</dd>
+                    </div>
+                  )}
+                  {itemCount !== undefined && (
+                    <div>
+                      <dt>設定の項目</dt>
+                      <dd class="hd-display">{itemCount}</dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+              <a class="index-band-cta" href={settingsIndexPage.href}>
+                索引を開く
+                <Icon name="arrow-right" size="1.25rem" />
+              </a>
+            </div>
+
+            <ul class="index-band-entrances">
+              {globalSettingsGroup && (
+                <li>
+                  <a href={globalSettingsGroup.href}>
+                    <Icon name={globalSettingsGroup.icon} size="1.5rem" />
+                    <span>
+                      <strong>全体の設定</strong>
+                      <span>
+                        すべてのエージェントに共通。アカウント、プロバイダーとキー、外観、マシン。
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              )}
+              {agentSettingsGroup && (
+                <li>
+                  <a href={agentSettingsGroup.href}>
+                    <Icon name={agentSettingsGroup.icon} size="1.5rem" />
+                    <span>
+                      <strong>エージェントごとの設定</strong>
+                      <span>モデル、ツール、安全性と承認、実行環境。エージェントごとに持てます。</span>
+                    </span>
+                  </a>
+                </li>
+              )}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    <!-- 5. 学ぶ -->
+    {
+      courseGroup && (
+        <section class="block" aria-labelledby="learn-title">
+          <div class="hd-wrap">
+            <header class="block-head">
+              <h2 id="learn-title">順番に学ぶ</h2>
+              <p>{courseGroup.description}</p>
+            </header>
+
+            <div class="learn">
+              <Image
+                class="learn-art"
+                src={sofaIllustration}
+                alt="からし色のソファでくつろぐ、ヘッドホンを着けた少女"
+                widths={[480, 800, 1200]}
+                sizes="(min-width: 60rem) 34rem, 100vw"
+                loading="lazy"
+                quality={70}
+              />
+
+              <div class="learn-course">
+                <h3>
+                  <a href={courseGroup.href}>{courseGroup.label}</a>
+                </h3>
+                <ol>
+                  {courseGroup.pages.map((chapter, index) => (
+                    <li>
+                      <a href={chapter.href}>
+                        <span class="hd-display" aria-hidden="true">
+                          {chapter.chapter ?? index + 1}
+                        </span>
+                        <span>{chapter.title}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+
+            {learnGroups.length > 0 && (
+              <div class="learn-more">
+                {learnGroups.map((group) => (
+                  <div>
+                    <h3>
+                      <a href={group.href}>
+                        <Icon name={group.icon} size="1.25rem" />
+                        {group.label}
+                      </a>
+                    </h3>
+                    <p>{group.description}</p>
+                    <ul>
+                      {group.pages.map((page) => (
+                        <li>
+                          <a href={page.href}>{page.title}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- 6. 最近の更新 / 7. このガイドについて -->
+    <section class="block block-last">
+      <div class="hd-wrap"><div class="closing">
+        <div aria-labelledby="updates-title">
+          <h2 id="updates-title">最近の更新</h2>
+          <ul class="updates">
+            {
+              updates.map((update) => (
+                <li>
+                  <time class="hd-display" datetime={update.date}>
+                    {update.date}
+                  </time>
+                  <p>{update.summary}</p>
+                </li>
+              ))
+            }
+          </ul>
+          {
+            changelogPage && (
+              <p class="closing-link">
+                <a href={changelogPage.href}>
+                  すべての変更を見る
+                  <Icon name="arrow-right" size="1.125rem" />
+                </a>
+              </p>
+            )
+          }
+        </div>
+
+        <div aria-labelledby="about-title">
+          <h2 id="about-title">このガイドについて</h2>
+          <dl class="about">
+            <div>
+              <dt>非公式です</dt>
+              <dd>
+                Nous Research
+                の公式ドキュメントではありません。最新の仕様と配布物は、公式の情報で確かめてください。
+              </dd>
+            </div>
+            <div>
+              <dt>確かめてから書いています</dt>
+              <dd>
+                実機の画面と、対象バージョンのソースを照らし合わせています。各ページに確認日と対象バージョンを載せ、確認が済んでいない内容にはその旨を示します。
+              </dd>
+            </div>
+          </dl>
+          <ul class="about-links">
+            {
+              versionEvidencePage && (
+                <li>
+                  <a href={versionEvidencePage.href}>
+                    確認の方法と根拠
+                    <Icon name="arrow-right" size="1.125rem" />
+                  </a>
+                </li>
+              )
+            }
+            {
+              officialLinksPage && (
+                <li>
+                  <a href={officialLinksPage.href}>
+                    公式リンク集
+                    <Icon name="arrow-right" size="1.125rem" />
+                  </a>
+                </li>
+              )
+            }
+          </ul>
+        </div>
+      </div></div>
+    </section>
+  </div>
+</StarlightPage>
+
+<script>
+  // ヒーローの大きな検索の入口。押すと Starlight 標準の検索（ヘッダーのボタン）を開く。
+  for (const trigger of document.querySelectorAll("[data-hermes-open-search]")) {
+    trigger.addEventListener("click", () => {
+      document.querySelector<HTMLButtonElement>("site-search button[data-open-modal]")?.click();
+    });
+  }
+</script>
+
+<style>
+  .home {
+    color: var(--hd-text);
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  .home :where(h1, h2, h3, p, ul, ol, dl, dd) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .home :where(ul, ol) {
+    list-style: none;
+  }
+
+  .home :where(a) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* ── 1. ヒーロー: 黒い帯に、インク画と題字。テーマに関係なく墨で描く ── */
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--hd-ink-1000);
+    color: var(--hd-ink-300);
+    overflow: hidden;
+  }
+
+  .hero-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: 58% 22%;
+    /* 下の端を黒へ溶かし、題字へつなぐ */
+    mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+  }
+
+  .hero-inner {
+    position: relative;
+    margin-top: -4.5rem;
+    padding-block: 0 3rem;
+  }
+
+  .hero-copy {
+    display: grid;
+    justify-items: start;
+    max-width: 34rem;
+  }
+
+  .hero h1 {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .hero-title {
+    display: grid;
+    font-size: clamp(5.25rem, 25vw, 7.5rem);
+    line-height: 0.8;
+    letter-spacing: 0;
+    color: var(--hd-paper);
+  }
+
+  .hero-kind {
+    font-size: 1rem;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    color: var(--hd-paper);
+  }
+
+  .hero-lead {
+    margin-top: 1.25rem;
+    font-size: 1.0625rem;
+    line-height: 1.8;
+    color: var(--hd-ink-200);
+    text-wrap: pretty;
+  }
+
+  .hero-search {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    margin-top: 1.75rem;
+    border: 1px solid var(--hd-ink-500);
+    border-radius: var(--hd-radius-medium);
+    padding: 0.875rem 1rem;
+    min-height: 3.5rem;
+    background-color: rgb(10 13 23 / 0.82);
+    font: inherit;
+    font-size: 1rem;
+    color: var(--hd-ink-200);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .hero-search :global(svg) {
+    color: var(--hd-cobalt-soft);
+  }
+
+  .hero-search:hover {
+    border-color: var(--hd-cobalt-soft);
+    color: var(--hd-paper);
+  }
+
+  .hero :focus-visible {
+    outline-color: var(--hd-cobalt-pale);
+  }
+
+  .hero-ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin-top: 0.875rem;
+    font-size: 0.9375rem;
+  }
+
+  .hero-ways a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--hd-cobalt-pale);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  }
+
+  .hero-ways a:hover {
+    color: var(--hd-paper);
+    text-decoration-color: currentColor;
+  }
+
+  .hero-version {
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+  }
+
+  .hero-version a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    color: var(--hd-ink-300);
+  }
+
+  .hero-version a:hover {
+    color: var(--hd-paper);
+  }
+
+  .hero-version .hd-display {
+    font-size: 1.375rem;
+    line-height: 1;
+    color: var(--hd-paper);
+  }
+
+  .hero-version-rule {
+    align-self: center;
+    width: 1.5rem;
+    height: 1px;
+    background-color: var(--hd-ink-500);
+  }
+
+  /* 入場: 題字と絵を 1 回だけ、静かに立ち上げる */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-art {
+      animation: hero-art-in 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .hero-copy > * {
+      animation: hero-copy-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .hero-copy > :nth-child(2) {
+      animation-delay: 0.08s;
+    }
+
+    .hero-copy > :nth-child(3) {
+      animation-delay: 0.16s;
+    }
+
+    .hero-copy > :nth-child(n + 4) {
+      animation-delay: 0.24s;
+    }
+
+    @keyframes hero-art-in {
+      from {
+        opacity: 0;
+        transform: scale(1.03);
+      }
+    }
+
+    @keyframes hero-copy-in {
+      from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+      }
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .hero {
+      display: block;
+      min-height: min(44rem, calc(100vh - var(--sl-nav-height)));
+    }
+
+    .hero-art {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 78%;
+      height: 100%;
+      aspect-ratio: auto;
+      object-position: 50% 30%;
+      /* 左の端を黒へ溶かし、題字の地にする */
+      mask-image: linear-gradient(to right, transparent 0%, #000 34%);
+    }
+
+    .hero-inner {
+      display: flex;
+      align-items: center;
+      min-height: inherit;
+      margin-top: 0;
+      padding-block: 4rem;
+    }
+
+    .hero-title {
+      font-size: clamp(8rem, 13vw, 11.5rem);
+    }
+
+    .hero-kind {
+      font-size: 1.125rem;
+    }
+
+    .hero-lead {
+      max-width: 27rem;
+      font-size: 1.125rem;
+    }
+
+    .hero-search {
+      max-width: 27rem;
+    }
+  }
+
+  /* ── 共通: 区画 ── */
+  .block {
+    padding-block: var(--hd-space-8) 0;
+  }
+
+  .block-last {
+    padding-bottom: var(--hd-space-8);
+  }
+
+  .block-head {
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+    max-width: 40rem;
+  }
+
+  .home h2 {
+    font-size: clamp(1.5rem, 3.2vw, 2rem);
+    font-weight: bold;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    color: var(--hd-text-strong);
+  }
+
+  .block-head p {
+    color: var(--hd-text);
+    text-wrap: pretty;
+  }
+
+  /* ── 3. やりたいことから探す: 罫で区切った 2 列の一覧 ── */
+  .tasks {
+    display: grid;
+    border-top: 1px solid var(--hd-line-strong);
+  }
+
+  .tasks a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--hd-line);
+    padding: 1.125rem 0.25rem;
+    min-height: 4.5rem;
+  }
+
+  .task-text {
+    display: grid;
+    gap: 0.125rem;
+  }
+
+  .task-label {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.0625rem;
+    font-weight: bold;
+    line-height: 1.5;
+    color: var(--hd-text-strong);
+  }
+
+  .task-description {
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--hd-text-muted);
+  }
+
+  .tasks :global(svg) {
+    color: var(--hd-text-muted);
+  }
+
+  .tasks a:hover .task-label {
+    color: var(--hd-link);
+  }
+
+  .tasks a:hover :global(svg) {
+    color: var(--hd-link);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tasks :global(svg) {
+      transition: transform 0.15s ease;
+    }
+
+    .tasks a:hover :global(svg) {
+      transform: translateX(0.25rem);
+    }
+  }
+
+  @media (min-width: 50rem) {
+    .tasks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 3rem;
+    }
+
+    /* 2 列目の先頭にも上の罫を通す（親の border-top が列の間で切れないようにする） */
+    .tasks {
+      border-top: 0;
+    }
+
+    .tasks li:nth-child(-n + 2) a {
+      border-top: 1px solid var(--hd-line-strong);
+    }
+  }
+
+  /* ── 4. 全設定項目索引: このページでただ 1 か所の、コバルトの面 ── */
+  .index-band {
+    margin-top: var(--hd-space-8);
+    background-color: var(--hd-cobalt);
+    color: var(--hd-paper);
+  }
+
+  .index-band-inner {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: var(--hd-space-7);
+  }
+
+  .index-band-copy {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    max-width: 34rem;
+  }
+
+  .index-band h2 {
+    font-size: clamp(1.875rem, 4.4vw, 2.75rem);
+    color: var(--hd-paper);
+  }
+
+  .index-band-copy p {
+    color: var(--hd-paper);
+    text-wrap: pretty;
+  }
+
+  .index-band-facts {
+    display: flex;
+    gap: 2.5rem;
+  }
+
+  .index-band-facts dt {
+    font-size: 0.8125rem;
+    font-weight: bold;
+  }
+
+  .index-band-facts dd {
+    font-size: 4rem;
+    line-height: 1;
+  }
+
+  .index-band-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-top: 0.5rem;
+    border-radius: var(--hd-radius-medium);
+    padding: 0.875rem 1.375rem;
+    min-height: 3.25rem;
+    background-color: var(--hd-paper);
+    font-weight: bold;
+    color: var(--hd-cobalt) !important;
+  }
+
+  .index-band-cta:hover {
+    background-color: var(--hd-ink-900);
+    color: var(--hd-paper) !important;
+  }
+
+  .index-band :focus-visible {
+    outline-color: var(--hd-paper);
+  }
+
+  .index-band-entrances {
+    display: grid;
+    align-content: center;
+    border-top: 1px solid rgb(255 255 255 / 0.4);
+  }
+
+  .index-band-entrances a {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.4);
+    padding: 1.25rem 0.25rem;
+  }
+
+  .index-band-entrances a > span {
+    display: grid;
+    gap: 0.125rem;
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+
+  .index-band-entrances strong {
+    font-size: 1.0625rem;
+    font-weight: bold;
+  }
+
+  .index-band-entrances a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  @media (min-width: 60rem) {
+    .index-band-inner {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 4.5rem;
+      padding-block: var(--hd-space-8);
+    }
+  }
+
+  /* ── 5. 学ぶ ── */
+  .learn {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .learn-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--hd-radius-large);
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  .home h3 {
+    font-size: 1.1875rem;
+    font-weight: bold;
+    line-height: 1.5;
+    color: var(--hd-text-strong);
+  }
+
+  .home h3 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .home h3 a:hover {
+    color: var(--hd-link);
+  }
+
+  .learn-course ol {
+    margin-top: 0.75rem;
+    border-top: 1px solid var(--hd-line-strong);
+  }
+
+  .learn-course li a {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--hd-line);
+    padding: 0.6875rem 0.25rem;
+    min-height: 2.75rem;
+    color: var(--hd-text-strong);
+  }
+
+  .learn-course li .hd-display {
+    font-size: 1.625rem;
+    line-height: 1;
+    color: var(--hd-text-muted);
+  }
+
+  .learn-course li a:hover,
+  .learn-course li a:hover .hd-display {
+    color: var(--hd-link);
+  }
+
+  .learn-more {
+    display: grid;
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  .learn-more p {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--hd-text-muted);
+  }
+
+  .learn-more ul {
+    margin-top: 0.75rem;
+    border-top: 1px solid var(--hd-line-strong);
+  }
+
+  .learn-more li a {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--hd-line);
+    padding: 0.625rem 0.25rem;
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--hd-text);
+  }
+
+  .learn-more li a:hover {
+    color: var(--hd-link);
+  }
+
+  @media (min-width: 60rem) {
+    .learn {
+      grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+      gap: 3.5rem;
+      align-items: start;
+    }
+
+    .learn-art {
+      aspect-ratio: 4 / 3.3;
+    }
+
+    .learn-more {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3rem;
+    }
+  }
+
+  /* ── 6・7. 最近の更新 / このガイドについて ── */
+  .closing {
+    display: grid;
+    gap: 3.5rem;
+    border-top: 1px solid var(--hd-line-strong);
+    padding-top: var(--hd-space-7);
+  }
+
+  .closing h2 {
+    font-size: 1.375rem;
+  }
+
+  .updates {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+  }
+
+  .updates time {
+    font-size: 1.375rem;
+    line-height: 1.2;
+    color: var(--hd-text-strong);
+  }
+
+  .updates p {
+    margin-top: 0.125rem;
+    font-size: 0.9375rem;
+    text-wrap: pretty;
+  }
+
+  .about {
+    display: grid;
+    gap: 1.125rem;
+    margin-top: 1.25rem;
+  }
+
+  .about dt {
+    font-weight: bold;
+    color: var(--hd-text-strong);
+  }
+
+  .about dd {
+    font-size: 0.9375rem;
+    text-wrap: pretty;
+  }
+
+  .closing-link,
+  .about-links {
+    margin-top: 1.25rem;
+  }
+
+  .about-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+  }
+
+  .closing-link a,
+  .about-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+    font-weight: bold;
+    color: var(--hd-link);
+  }
+
+  .closing-link a:hover,
+  .about-links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  @media (min-width: 50rem) {
+    .closing {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 4.5rem;
+    }
+  }
+</style>

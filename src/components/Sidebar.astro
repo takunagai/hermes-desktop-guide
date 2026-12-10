@@ -1,0 +1,149 @@
+---
+// サイドバー（Starlight の Sidebar の上書き）。
+// いまのセクションの木だけを出し、上にセクション名と切り替えを置く。
+// 開閉状態とスクロール位置の復元は Starlight 標準の SidebarPersister に任せる。
+import MobileMenuFooter from "@astrojs/starlight/components/MobileMenuFooter.astro";
+import SidebarPersister from "@astrojs/starlight/components/SidebarPersister.astro";
+import type { NavSidebarEntry } from "../lib/navigation";
+import Icon from "./Icon.astro";
+import NavSublist from "./NavSublist.astro";
+
+const { navigation, sectionId, currentPath } = Astro.locals.hermesNavigation ?? {};
+const sections = navigation?.sections ?? [];
+const currentSection = sections.find((section) => section.id === sectionId);
+const sidebar = Astro.locals.starlightRoute.sidebar as NavSidebarEntry[];
+---
+
+{
+  currentSection && (
+    <div class="hd-sidebar-head">
+      <a
+        class="hd-sidebar-section"
+        href={currentSection.href}
+        aria-current={currentSection.href === currentPath ? "page" : undefined}
+      >
+        <Icon name={currentSection.icon} size="1.125rem" />
+        <span>{currentSection.label}</span>
+      </a>
+
+      <details class="hd-switcher">
+        <summary>
+          <span>セクションを切り替える</span>
+          <Icon name="chevron-right" size="1rem" class="hd-switcher-caret" />
+        </summary>
+        <ul>
+          {sections.map((section) => (
+            <li>
+              <a href={section.href} aria-current={section.id === sectionId ? "true" : undefined}>
+                <Icon name={section.icon} size="1.125rem" />
+                <span>{section.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  )
+}
+
+<SidebarPersister>
+  <NavSublist sublist={sidebar} />
+</SidebarPersister>
+
+<div class="md:sl-hidden">
+  <MobileMenuFooter />
+</div>
+
+<style>
+  .hd-sidebar-head {
+    border-bottom: 1px solid var(--hd-line);
+    padding-bottom: 0.75rem;
+  }
+
+  .hd-sidebar-section {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    border-radius: var(--hd-radius-medium);
+    padding: 0.5rem 0.5rem;
+    min-height: 2.75rem;
+    font-size: var(--sl-text-base);
+    font-weight: bold;
+    color: var(--hd-text-strong);
+    text-decoration: none;
+  }
+
+  .hd-sidebar-section:hover {
+    color: var(--hd-link);
+  }
+
+  .hd-sidebar-section[aria-current="page"] {
+    background-color: var(--hd-current-surface);
+  }
+
+  .hd-switcher summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-radius: var(--hd-radius-medium);
+    padding: 0.5rem;
+    min-height: 2.75rem;
+    font-size: var(--sl-text-sm);
+    color: var(--hd-text-muted);
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+  }
+
+  .hd-switcher summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .hd-switcher summary:hover {
+    color: var(--hd-text-strong);
+  }
+
+  .hd-switcher :global(.hd-switcher-caret) {
+    transition: transform 0.15s ease;
+  }
+
+  .hd-switcher[open] :global(.hd-switcher-caret) {
+    transform: rotate(90deg);
+  }
+
+  .hd-switcher ul {
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hd-switcher a {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    border-radius: var(--hd-radius-medium);
+    padding: 0.5rem;
+    min-height: 2.75rem;
+    font-size: var(--sl-text-sm);
+    color: var(--hd-text);
+    text-decoration: none;
+  }
+
+  .hd-switcher a:hover {
+    color: var(--hd-text-strong);
+    background-color: var(--hd-surface-tint);
+  }
+
+  .hd-switcher a[aria-current="true"] {
+    color: var(--hd-text-strong);
+    font-weight: bold;
+  }
+
+  /* ヘッダーにタブが出る幅では、サイドバーの切り替えは要らない */
+  @media (min-width: 66rem) {
+    .hd-switcher {
+      display: none;
+    }
+  }
+</style>

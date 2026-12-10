@@ -1,0 +1,300 @@
+/* 本文（Markdown から出る要素）の見た目。
+   長いリファレンスを疲れずに読めることを優先し、罫と余白で区切る。
+   .not-content の中（自作の部品）には効かせない。 */
+
+.sl-markdown-content {
+  color: var(--hd-text);
+  font-size: var(--sl-text-base);
+  line-height: var(--sl-line-height);
+}
+
+/* 見出し: h2 は上に罫を引いて章の切れ目にする。h3 以下は余白だけ */
+.sl-markdown-content :is(h2, h3, h4, h5, h6):not(:where(.not-content *)) {
+  font-weight: bold;
+  line-height: var(--sl-line-height-headings);
+  color: var(--hd-text-strong);
+  text-wrap: balance;
+}
+
+.sl-markdown-content h2:not(:where(.not-content *)) {
+  margin-top: 3.5rem;
+  border-top: 1px solid var(--hd-line-strong);
+  padding-top: 1.5rem;
+}
+
+.sl-markdown-content > h2:first-child:not(:where(.not-content *)),
+.sl-markdown-content > .sl-heading-wrapper:first-child > h2 {
+  margin-top: 0;
+}
+
+.sl-markdown-content h3:not(:where(.not-content *)) {
+  margin-top: 2.5rem;
+}
+
+.sl-markdown-content h4:not(:where(.not-content *)) {
+  margin-top: 2rem;
+}
+
+/* Starlight は見出しを .sl-heading-wrapper で包む。余白は包みの側で取る */
+.sl-markdown-content .sl-heading-wrapper:not(:where(.not-content *)) {
+  margin-top: 0;
+}
+
+.sl-markdown-content * + .sl-heading-wrapper.level-h2:not(:where(.not-content *)) {
+  margin-top: 3.5rem;
+}
+
+.sl-markdown-content * + .sl-heading-wrapper.level-h3:not(:where(.not-content *)) {
+  margin-top: 2.5rem;
+}
+
+.sl-markdown-content * + .sl-heading-wrapper.level-h4:not(:where(.not-content *)) {
+  margin-top: 2rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper > :is(h2, h3, h4, h5, h6) {
+  margin-top: 0;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+  border-top: 1px solid var(--hd-line-strong);
+  padding-top: 1.5rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2 > h2 {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* リンク: 細い下線。ホバーで線を濃くする */
+.sl-markdown-content a:not(:where(.not-content *)) {
+  color: var(--hd-link);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.sl-markdown-content a:hover:not(:where(.not-content *)) {
+  color: var(--hd-link);
+  text-decoration-color: currentColor;
+}
+
+.sl-markdown-content strong:not(:where(.not-content *)) {
+  font-weight: bold;
+  color: var(--hd-text-strong);
+}
+
+/* リスト */
+.sl-markdown-content :is(ul, ol):not(:where(.not-content *)) {
+  padding-inline-start: 1.5rem;
+}
+
+.sl-markdown-content li + li:not(:where(.not-content *)) {
+  margin-top: 0.375rem;
+}
+
+.sl-markdown-content ul > li:not(:where(.not-content *))::marker {
+  color: var(--hd-text-muted);
+}
+
+/* 手順（番号付きリスト）: 番号を表示用の数字で大きめに出し、手順どうしの間を広く取る。
+   入れ子の番号付きリストは通常の見た目のまま */
+.sl-markdown-content > ol:not(:where(.not-content *)),
+.sl-markdown-content > :not(ol, ul, li) > ol:not(:where(.not-content *)) {
+  list-style: none;
+  counter-reset: hd-step;
+  padding-inline-start: 0;
+}
+
+.sl-markdown-content > ol > li:not(:where(.not-content *)),
+.sl-markdown-content > :not(ol, ul, li) > ol > li:not(:where(.not-content *)) {
+  counter-increment: hd-step;
+  position: relative;
+  padding-inline-start: 2.75rem;
+  min-height: 1.85rem;
+}
+
+.sl-markdown-content > ol > li + li:not(:where(.not-content *)),
+.sl-markdown-content > :not(ol, ul, li) > ol > li + li:not(:where(.not-content *)) {
+  margin-top: 0.875rem;
+}
+
+.sl-markdown-content > ol > li:not(:where(.not-content *))::before,
+.sl-markdown-content > :not(ol, ul, li) > ol > li:not(:where(.not-content *))::before {
+  content: counter(hd-step);
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.0625rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--hd-line-strong);
+  border-radius: var(--hd-radius-small);
+  font-family: var(--hd-font-display);
+  font-size: 1.125rem;
+  font-weight: bold;
+  line-height: 1;
+  color: var(--hd-text-strong);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* 表: 横に長い表はその場で横スクロール。見出し行は淡い面、行は罫で区切る */
+.sl-markdown-content table:not(:where(.not-content *)) {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: var(--sl-text-sm);
+  line-height: 1.7;
+  overscroll-behavior-x: contain;
+}
+
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+  border-bottom: 1px solid var(--hd-line);
+  padding: 0.625rem 0.875rem;
+  vertical-align: top;
+  overflow-wrap: break-word;
+  min-width: 6rem;
+}
+
+.sl-markdown-content :is(th:first-child, td:first-child):not(:where(.not-content *)) {
+  padding-inline-start: 0.875rem;
+}
+
+.sl-markdown-content :is(th:last-child, td:last-child):not(:where(.not-content *)) {
+  padding-inline-end: 0.875rem;
+}
+
+.sl-markdown-content th:not(:where(.not-content *)) {
+  border-bottom-color: var(--hd-line-strong);
+  background-color: var(--hd-surface-tint);
+  font-size: var(--sl-text-xs);
+  font-weight: bold;
+  color: var(--hd-text-strong);
+  white-space: nowrap;
+}
+
+/* 1 列目は項目名。強めに出して行を探しやすくする */
+.sl-markdown-content td:first-child:not(:where(.not-content *)) {
+  color: var(--hd-text-strong);
+}
+
+.sl-markdown-content tbody tr:hover > td:not(:where(.not-content *)) {
+  background-color: color-mix(in srgb, var(--hd-surface-tint) 60%, transparent);
+}
+
+/* コード */
+.sl-markdown-content code:not(:where(.not-content *)) {
+  border-radius: var(--hd-radius-small);
+  background-color: var(--sl-color-bg-inline-code);
+  padding: 0.125rem 0.375rem;
+  font-size: 0.875em;
+  color: var(--hd-text-strong);
+  overflow-wrap: anywhere;
+}
+
+.sl-markdown-content a > code:not(:where(.not-content *)) {
+  color: inherit;
+}
+
+.sl-markdown-content .expressive-code {
+  margin-block: 1.5rem;
+}
+
+/* キーボードのキー */
+.sl-markdown-content kbd:not(:where(.not-content *)) {
+  display: inline-block;
+  border: 1px solid var(--hd-line-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--hd-radius-small);
+  background-color: var(--hd-surface-tint);
+  padding: 0 0.375rem;
+  font-family: var(--sl-font);
+  font-size: 0.8125em;
+  line-height: 1.6;
+  color: var(--hd-text-strong);
+  white-space: nowrap;
+}
+
+/* 引用 */
+.sl-markdown-content blockquote:not(:where(.not-content *)) {
+  border-inline-start: 2px solid var(--hd-line-strong);
+  padding-inline-start: 1.25rem;
+  color: var(--hd-text-muted);
+}
+
+.sl-markdown-content hr:not(:where(.not-content *)) {
+  border-bottom-color: var(--hd-line-strong);
+  margin-block: 2.5rem;
+}
+
+/* 画面写真・挿絵: 細い枠と角丸。枠の外に影は付けない */
+.sl-markdown-content img:not(:where(.not-content *)) {
+  border: 1px solid var(--hd-line-strong);
+  border-radius: var(--hd-radius-medium);
+  background-color: var(--hd-surface-tint);
+}
+
+.sl-markdown-content p:has(> img:only-child):not(:where(.not-content *)) {
+  margin-block: 1.75rem;
+}
+
+/* 図（public/diagrams の SVG）: 枠の中で中央に置く */
+.sl-markdown-content img[src^="/diagrams/"]:not(:where(.not-content *)) {
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: clamp(0.75rem, 2.5vw, 1.25rem);
+  background-color: var(--hd-paper);
+}
+
+/* 画面写真に付く説明（remark が figure に包んだもの） */
+.sl-markdown-content figure.hd-figure {
+  margin-block: 1.75rem;
+}
+
+.sl-markdown-content figure.hd-figure > figcaption {
+  margin-top: 0.5rem;
+  font-size: var(--sl-text-xs);
+  line-height: 1.6;
+  color: var(--hd-text-muted);
+}
+
+/* クリックで拡大できる画像（src/components/ImageZoom.astro が印を付ける） */
+.sl-markdown-content img[data-zoomable] {
+  cursor: zoom-in;
+}
+
+/* コールアウト（:::note など）: 左の帯と淡い面。見出しは本文と同じ大きさの太字 */
+.starlight-aside {
+  border-inline-start-width: 3px;
+  border-radius: 0 var(--hd-radius-medium) var(--hd-radius-medium) 0;
+  padding: 1rem 1.25rem;
+  color: var(--hd-text);
+}
+
+.starlight-aside__title {
+  font-size: var(--sl-text-base);
+  font-weight: bold;
+}
+
+.starlight-aside--note {
+  --sl-color-asides-border: var(--hd-current-bar);
+  --sl-color-asides-text-accent: var(--hd-link);
+  background-color: var(--hd-current-surface);
+}
+
+.starlight-aside--tip {
+  --sl-color-asides-border: var(--hd-text-muted);
+  --sl-color-asides-text-accent: var(--hd-text-strong);
+  background-color: var(--hd-surface-tint);
+}
+
+/* details（折りたたみ） */
+.sl-markdown-content details:not(:where(.not-content *)) {
+  --sl-details-border-color: var(--hd-line-strong);
+  --sl-details-border-color--hover: var(--hd-current-bar);
+}

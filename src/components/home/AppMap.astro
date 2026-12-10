@@ -1,0 +1,643 @@
+---
+// アプリの画面から探す ─ Hermes Desktop のウィンドウを模した図。
+// 左のレールの各項目と、チャット画面の 5 つの領域が、そのままガイドの該当ページへのリンクになる。
+// 中身は 2 つのリンクの一覧（レール / チャット画面）で、スクリーンリーダーとキーボードでは一覧として読める。
+// 並びと行き先のデータ: レール = src/data/navigation.ts（画面別ガイドのグループ）、領域 = src/data/home.ts。
+import { APP_MAP_EXTRAS, APP_MAP_RAIL_BOTTOM_GROUP_ID, APP_MAP_REGIONS } from "../../data/home";
+import type { IconName } from "../../data/icons";
+import { NAVIGATION, RAIL_GROUP_IDS } from "../../data/navigation";
+import { type ResolvedNavigation, findFirstExistingPage, findGroup } from "../../lib/navigation";
+import Icon from "../Icon.astro";
+
+interface Props {
+  navigation: ResolvedNavigation;
+}
+
+interface RailItem {
+  id: string;
+  label: string;
+  icon: IconName;
+  hint: string;
+  href: string | undefined;
+}
+
+const { navigation } = Astro.props;
+
+const railGroupDefinitions = NAVIGATION.flatMap((section) => section.children).filter(
+  (child): child is Extract<typeof child, { id: string }> => "id" in child,
+);
+
+// レールの項目。ガイドにまだページが無い項目は、リンクにせず名前だけを出す。
+const railItems: RailItem[] = RAIL_GROUP_IDS.flatMap((groupId) => {
+  const definition = railGroupDefinitions.find((candidate) => candidate.id === groupId);
+  if (!definition) return [];
+  return [
+    {
+      id: definition.id,
+      label: definition.label,
+      icon: definition.icon,
+      hint: definition.description,
+      href: findGroup(navigation, groupId)?.href,
+    },
+  ];
+});
+
+const notificationsItem: RailItem = {
+  id: "notifications",
+  label: APP_MAP_EXTRAS.notifications.label,
+  icon: "bell",
+  hint: APP_MAP_EXTRAS.notifications.hint,
+  href: findFirstExistingPage(navigation, APP_MAP_EXTRAS.notifications.slugs)?.href,
+};
+
+const topRailItems = railItems.filter((item) => item.id !== APP_MAP_RAIL_BOTTOM_GROUP_ID);
+const bottomRailItems = [
+  notificationsItem,
+  ...railItems.filter((item) => item.id === APP_MAP_RAIL_BOTTOM_GROUP_ID),
+];
+
+const searchHref = findFirstExistingPage(navigation, APP_MAP_EXTRAS.search.slugs)?.href;
+
+const regions = APP_MAP_REGIONS.map((region) => ({
+  ...region,
+  href: findFirstExistingPage(navigation, region.slugs)?.href,
+}));
+
+/** 図の中で「いま開いている画面」として描くレールの項目（チャット画面を模しているため）。 */
+const ACTIVE_RAIL_ITEM_ID = "chat";
+---
+
+<div class="app-map">
+  <div class="app-map-window">
+    <div class="app-map-titlebar" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+
+    <div class="app-map-body">
+      <nav class="app-map-rail" aria-label="アプリのレールから探す">
+        <div class="app-map-brand">
+          <span class="hd-display" translate="no">Hermes Desktop</span>
+          {
+            searchHref ? (
+              <a class="app-map-search" href={searchHref}>
+                <Icon name="search" size="1.125rem" />
+                <span class="sr-only">
+                  {APP_MAP_EXTRAS.search.label}: {APP_MAP_EXTRAS.search.hint}
+                </span>
+              </a>
+            ) : (
+              <span class="app-map-search is-static">
+                <Icon name="search" size="1.125rem" />
+              </span>
+            )
+          }
+        </div>
+
+        {
+          [topRailItems, bottomRailItems].map((items, groupIndex) => (
+            <ul class:list={["app-map-rail-list", { "is-bottom": groupIndex === 1 }]}>
+              {items.map((item) => (
+                <li>
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      class:list={{ "is-active": item.id === ACTIVE_RAIL_ITEM_ID }}
+                    >
+                      <Icon name={item.icon} size="1.25rem" />
+                      <span class="app-map-rail-text">
+                        <span class="app-map-rail-label">{item.label}</span>
+                        <span class="app-map-rail-hint">{item.hint}</span>
+                      </span>
+                    </a>
+                  ) : (
+                    <span class="app-map-rail-static">
+                      <Icon name={item.icon} size="1.25rem" />
+                      <span class="app-map-rail-text">
+                        <span class="app-map-rail-label">{item.label}</span>
+                      </span>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ))
+        }
+      </nav>
+
+      <nav class="app-map-screen" aria-label="チャットの画面から探す">
+        <p class="app-map-screen-title">チャットの画面</p>
+        <ul>
+          {
+            regions.map((region) => (
+              <li class={`app-map-region is-${region.id}`}>
+                {region.href ? (
+                  <a href={region.href}>
+                    <span class="app-map-region-label">{region.label}</span>
+                    <span class="app-map-region-hint">{region.hint}</span>
+                  </a>
+                ) : (
+                  <div class="app-map-region-static">
+                    <span class="app-map-region-label">{region.label}</span>
+                    <span class="app-map-region-hint">{region.hint}</span>
+                  </div>
+                )}
+                <span class="app-map-decor" aria-hidden="true">
+                  {region.id === "chat-list" && (
+                    <>
+                      <i class="decor-row">ピン留め</i>
+                      <i class="decor-row">グループチャット</i>
+                      <i class="decor-row">エージェント</i>
+                    </>
+                  )}
+                  {region.id === "conversation" && (
+                    <>
+                      <i class="decor-bubble is-user" />
+                      <i class="decor-bubble" />
+                      <i class="decor-bubble is-short" />
+                    </>
+                  )}
+                  {region.id === "composer" && (
+                    <>
+                      <i class="decor-plus">+</i>
+                      <i class="decor-send" />
+                    </>
+                  )}
+                  {region.id === "side-panel" && (
+                    <>
+                      <i class="decor-tab" />
+                      <i class="decor-tab" />
+                      <i class="decor-tab" />
+                      <i class="decor-tab" />
+                    </>
+                  )}
+                  {region.id === "status-bar" && (
+                    <>
+                      <i class="decor-chip" />
+                      <i class="decor-chip" />
+                      <i class="decor-chip" />
+                    </>
+                  )}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* 図の中は、テーマに関係なく墨の配色で描く（アプリの既定の見た目に合わせる） */
+  .app-map-window {
+    --map-surface: var(--hd-ink-950);
+    --map-panel: var(--hd-ink-900);
+    --map-panel-hover: color-mix(in srgb, var(--hd-cobalt) 26%, var(--hd-ink-900));
+    --map-line: var(--hd-ink-700);
+    --map-line-strong: var(--hd-ink-600);
+    --map-text: var(--hd-ink-300);
+    --map-text-strong: var(--hd-paper);
+    --map-text-muted: var(--hd-ink-400);
+    --map-accent: var(--hd-cobalt-bright);
+    --map-accent-soft: var(--hd-cobalt-soft);
+
+    border: 1px solid var(--map-line-strong);
+    border-radius: var(--hd-radius-large);
+    background-color: var(--map-surface);
+    color: var(--map-text);
+    overflow: hidden;
+  }
+
+  .app-map-titlebar {
+    display: flex;
+    gap: 0.4375rem;
+    padding: 0.75rem 0.875rem 0.25rem;
+  }
+
+  .app-map-titlebar span {
+    width: 0.6875rem;
+    height: 0.6875rem;
+    border: 1px solid var(--map-line-strong);
+    border-radius: 50%;
+  }
+
+  .app-map-body {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--hd-cobalt-pale);
+    outline-offset: 2px;
+    border-radius: var(--hd-radius-medium);
+  }
+
+  /* ── レール ── */
+  .app-map-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.25rem;
+  }
+
+  .app-map-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.25rem 0.375rem 0.5rem 0.625rem;
+    color: var(--map-text-strong);
+  }
+
+  .app-map-brand .hd-display {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .app-map-search {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--hd-radius-medium);
+    color: var(--map-text-muted);
+  }
+
+  a.app-map-search:hover {
+    background-color: var(--map-panel-hover);
+    color: var(--map-text-strong);
+  }
+
+  .app-map-rail-list {
+    display: grid;
+    gap: 0.125rem;
+  }
+
+  .app-map-rail-list.is-bottom {
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--map-line);
+    padding-top: 0.625rem;
+  }
+
+  .app-map-rail-list li {
+    position: relative;
+  }
+
+  .app-map-rail-list a,
+  .app-map-rail-static {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    border-radius: var(--hd-radius-medium);
+    padding: 0.625rem 0.625rem;
+    min-height: 2.75rem;
+    color: var(--map-text);
+  }
+
+  .app-map-rail-list :global(svg) {
+    margin-top: 0.0625rem;
+    color: var(--map-text-muted);
+  }
+
+  .app-map-rail-static {
+    color: var(--map-text-muted);
+  }
+
+  .app-map-rail-text {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .app-map-rail-label {
+    font-size: 0.9375rem;
+    font-weight: bold;
+    line-height: 1.4;
+    color: var(--map-text-strong);
+  }
+
+  .app-map-rail-static .app-map-rail-label {
+    color: var(--map-text-muted);
+    font-weight: normal;
+  }
+
+  .app-map-rail-hint {
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--map-text-muted);
+  }
+
+  .app-map-rail-list a.is-active {
+    background-color: var(--hd-ink-800);
+  }
+
+  .app-map-rail-list a:hover,
+  .app-map-rail-list a:focus-visible {
+    background-color: var(--map-panel-hover);
+  }
+
+  .app-map-rail-list a:hover :global(svg),
+  .app-map-rail-list a:focus-visible :global(svg) {
+    color: var(--map-accent-soft);
+  }
+
+  /* ── チャットの画面 ── */
+  .app-map-screen {
+    border: 1px solid var(--map-line);
+    border-radius: 0.625rem;
+    padding: 0.5rem;
+    background-color: var(--hd-ink-900);
+  }
+
+  .app-map-screen-title {
+    margin: 0;
+    padding: 0.375rem 0.5rem 0.625rem;
+    font-size: 0.8125rem;
+    font-weight: bold;
+    color: var(--map-text-muted);
+  }
+
+  .app-map-screen > ul {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .app-map-region {
+    position: relative;
+    display: flex;
+    min-width: 0;
+  }
+
+  .app-map-region > a,
+  .app-map-region-static {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.1875rem;
+    border: 1px solid var(--map-line-strong);
+    border-radius: var(--hd-radius-medium);
+    padding: 0.75rem 0.875rem;
+    min-height: 3.5rem;
+    background-color: color-mix(in srgb, var(--hd-ink-850) 82%, transparent);
+  }
+
+  .app-map-region-static {
+    border-style: dashed;
+  }
+
+  .app-map-region-label {
+    font-size: 0.9375rem;
+    font-weight: bold;
+    line-height: 1.4;
+    color: var(--map-text-strong);
+  }
+
+  .app-map-region-static .app-map-region-label {
+    color: var(--map-text);
+  }
+
+  .app-map-region-hint {
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--map-text-muted);
+  }
+
+  .app-map-region > a:hover,
+  .app-map-region > a:focus-visible {
+    border-color: var(--map-accent);
+    background-color: var(--map-panel-hover);
+  }
+
+  .app-map-region > a:hover .app-map-region-hint,
+  .app-map-region > a:focus-visible .app-map-region-hint {
+    color: var(--hd-cobalt-pale);
+  }
+
+  /* 図の飾り（リンクの上には重ねない。広い画面でだけ出す） */
+  .app-map-decor {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .app-map-rail-list a,
+    .app-map-region > a,
+    .app-map-search {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+    }
+  }
+
+  /* ── 広い画面: ウィンドウの形に並べる ── */
+  @media (min-width: 60rem) {
+    .app-map-body {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      min-height: 33rem;
+    }
+
+    .app-map-rail {
+      padding: 0.25rem 0.25rem 0.5rem;
+    }
+
+    .app-map-rail-list.is-bottom {
+      margin-top: auto;
+    }
+
+    .app-map-rail-list a,
+    .app-map-rail-static {
+      align-items: center;
+    }
+
+    .app-map-rail-list :global(svg) {
+      margin-top: 0;
+    }
+
+    /* レールの説明は、項目の右に吹き出しとして出す（ホバーとフォーカスのとき） */
+    .app-map-rail-hint {
+      position: absolute;
+      z-index: 3;
+      inset-inline-start: calc(100% + 0.625rem);
+      top: 50%;
+      width: 17rem;
+      transform: translateY(-50%);
+      border: 1px solid var(--map-accent);
+      border-radius: var(--hd-radius-medium);
+      padding: 0.625rem 0.75rem;
+      background-color: var(--hd-ink-800);
+      color: var(--map-text-strong);
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .app-map-rail-list a:hover .app-map-rail-hint,
+    .app-map-rail-list a:focus-visible .app-map-rail-hint {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .app-map-screen {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-map-screen > ul {
+      flex: 1;
+      grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 14rem);
+      grid-template-rows: minmax(0, 1fr) auto auto;
+      grid-template-areas:
+        "list conversation side"
+        "list composer side"
+        "status status status";
+    }
+
+    .app-map-region.is-chat-list {
+      grid-area: list;
+    }
+
+    .app-map-region.is-conversation {
+      grid-area: conversation;
+    }
+
+    .app-map-region.is-composer {
+      grid-area: composer;
+    }
+
+    .app-map-region.is-side-panel {
+      grid-area: side;
+    }
+
+    .app-map-region.is-status-bar {
+      grid-area: status;
+    }
+
+    .app-map-region.is-status-bar > a,
+    .app-map-region.is-status-bar > .app-map-region-static {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 1rem;
+      min-height: 0;
+      padding-block: 0.625rem;
+    }
+
+    .app-map-region.is-composer > a,
+    .app-map-region.is-composer > .app-map-region-static {
+      border-radius: 0.875rem;
+      padding-inline: 3.25rem 3.5rem;
+    }
+
+    /* 飾り: 各領域の下半分に、実物の骨組みを薄く描く */
+    .app-map-decor {
+      position: absolute;
+      z-index: 2;
+      inset: auto 0.875rem 0.875rem;
+      display: grid;
+      gap: 0.5rem;
+      pointer-events: none;
+      font-style: normal;
+    }
+
+    .app-map-decor i {
+      font-style: normal;
+    }
+
+    .decor-row {
+      border-top: 1px solid var(--map-line);
+      padding-top: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--map-text-muted);
+    }
+
+    .decor-bubble {
+      display: block;
+      width: 72%;
+      height: 2.25rem;
+      border: 1px solid var(--map-line);
+      border-radius: 0.625rem;
+    }
+
+    .decor-bubble.is-user {
+      justify-self: end;
+      width: 46%;
+      height: 1.75rem;
+      border-color: var(--map-line-strong);
+      background-color: var(--hd-ink-800);
+    }
+
+    .decor-bubble.is-short {
+      width: 54%;
+    }
+
+    .is-composer .app-map-decor {
+      inset: 0;
+      display: block;
+    }
+
+    .decor-plus {
+      position: absolute;
+      inset-inline-start: 1.125rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.375rem;
+      line-height: 1;
+      color: var(--map-text-muted);
+    }
+
+    .decor-send {
+      position: absolute;
+      inset-inline-end: 0.875rem;
+      top: 50%;
+      width: 1.875rem;
+      height: 1.875rem;
+      transform: translateY(-50%);
+      border-radius: 50%;
+      background-color: var(--hd-ink-300);
+    }
+
+    .is-side-panel .app-map-decor {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.375rem;
+    }
+
+    .decor-tab {
+      display: block;
+      height: 5.5rem;
+      border: 1px solid var(--map-line);
+      border-radius: 0.375rem;
+    }
+
+    .decor-tab:first-child {
+      border-color: var(--map-line-strong);
+      background-color: var(--hd-ink-800);
+    }
+
+    .is-status-bar .app-map-decor {
+      inset: 50% 0.875rem auto auto;
+      display: flex;
+      gap: 0.375rem;
+      transform: translateY(-50%);
+    }
+
+    .decor-chip {
+      display: block;
+      width: 3.75rem;
+      height: 1.125rem;
+      border: 1px solid var(--map-line);
+      border-radius: 0.25rem;
+    }
+  }
+</style>

@@ -1,92 +1,257 @@
 ---
-import DefaultPageTitle from "@astrojs/starlight/components/PageTitle.astro";
+// ページの題字（Starlight の PageTitle の上書き）。
+// 主役はタイトルと「アプリでの場所」。確認情報は脇役として 1 行にまとめる。
+// 対象コミットとタグはここに出さず、ページ末尾（Footer.astro）に置く。
+// トップ・入口ページ・404 は、ページ側で見出しを描くので何も出さない。
+import { getCourseProgress } from "../lib/navigation";
+import Icon from "./Icon.astro";
+import ChapterProgress from "./tutorial/ChapterProgress.astro";
 
-interface GuideFrontmatter {
-  audience?: string[];
-  hermes_commit?: string;
-  hermes_version?: string;
-  platforms?: string[];
-  status?: "verified" | "needs-review";
-  tags?: string[];
-  verified?: string;
-}
+/** Starlight が見出しと「ページの先頭へ」に使う id。 */
+const PAGE_TITLE_ID = "_top";
 
-const data = Astro.locals.starlightRoute.entry
-  .data as typeof Astro.locals.starlightRoute.entry.data & GuideFrontmatter;
-const statusLabel = data.status === "needs-review" ? "要再確認" : "確認済み";
-const hasMetadata = Boolean(
-  data.verified ||
-    data.hermes_version ||
-    data.hermes_commit ||
-    data.platforms?.length ||
-    data.tags?.length,
-);
+const PLATFORM_LABELS: Record<string, string> = {
+  macos: "macOS",
+  windows: "Windows",
+  linux: "Linux",
+};
+
+const pageKind = Astro.locals.hermesPage?.kind;
+const isSelfTitledPage = pageKind === "home" || pageKind === "landing" || pageKind === "not-found";
+
+const { entry } = Astro.locals.starlightRoute;
+const data = entry.data;
+const appPath = data.app_path ?? [];
+const platforms = (data.platforms ?? []).map((platform) => PLATFORM_LABELS[platform] ?? platform);
+const isNeedsReview = data.status === "needs-review";
+const hasVerification = Boolean(data.verified || data.hermes_version);
+
+const navigation = Astro.locals.hermesNavigation?.navigation;
+const courseProgress = navigation ? getCourseProgress(navigation, data.slug) : undefined;
+const chapterDetails = pageKind === "chapter" ? Astro.locals.hermesPage : undefined;
 ---
 
-<DefaultPageTitle />
-
 {
-  hasMetadata && (
-    <div class="page-metadata" aria-label="ページ情報">
-      <span class:list={["status", { review: data.status === "needs-review" }]}>
-        {statusLabel}
-      </span>
-      {data.verified && (
-        <span>
-          実機・内容確認:
-          <time datetime={data.verified}>{data.verified}</time>
-        </span>
+  !isSelfTitledPage && (
+    <div class="hd-page-title">
+      {courseProgress && (
+        <ChapterProgress
+          chapters={courseProgress.chapters}
+          currentIndex={courseProgress.currentIndex}
+        />
       )}
-      {data.hermes_version && <span>対象バージョン: v{data.hermes_version}</span>}
-      {data.hermes_commit && (
-        <span>
-          対象コミット: <code>{data.hermes_commit}</code>
-        </span>
+
+      {appPath.length > 0 && (
+        <p class="hd-app-path">
+          <Icon name="app-window" size="1rem" />
+          <span class="sr-only">アプリでの場所: </span>
+          {appPath.map((step, index) => (
+            <>
+              {index > 0 && (
+                <span class="hd-app-path-separator" aria-hidden="true">
+                  ›
+                </span>
+              )}
+              {index > 0 && <span class="sr-only"> の中の </span>}
+              <span class:list={["hd-app-path-step", { "is-last": index === appPath.length - 1 }]}>
+                {step}
+              </span>
+            </>
+          ))}
+        </p>
       )}
-      {data.platforms?.map((platform) => <span class="metadata-tag">{platform}</span>)}
-      {data.tags?.map((tag) => <span class="metadata-tag">#{tag}</span>)}
+
+      <h1 id={PAGE_TITLE_ID}>{data.title}</h1>
+
+      {data.description && <p class="hd-page-lead">{data.description}</p>}
+
+      {chapterDetails?.goal && (
+        <dl class="hd-chapter-brief">
+          <div>
+            <dt>この章でできるようになること</dt>
+            <dd>{chapterDetails.goal}</dd>
+          </div>
+          {chapterDetails.prerequisite && chapterDetails.prerequisite.length > 0 && (
+            <div>
+              <dt>先に済ませておくこと</dt>
+              <dd>
+                <ul>
+                  {chapterDetails.prerequisite.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      {hasVerification && (
+        <dl class="hd-verification">
+          <div class:list={["hd-verification-status", { "is-review": isNeedsReview }]}>
+            <dt class="sr-only">確認の状態</dt>
+            <dd>
+              <Icon name={isNeedsReview ? "alert-triangle" : "circle-check"} size="1rem" />
+              {isNeedsReview ? "一部は再確認が必要" : "実機とソースで確認済み"}
+            </dd>
+          </div>
+          {data.verified && (
+            <div>
+              <dt>確認日</dt>
+              <dd>
+                <time datetime={data.verified}>{data.verified}</time>
+              </dd>
+            </div>
+          )}
+          {data.hermes_version && (
+            <div>
+              <dt>対象</dt>
+              <dd>v{data.hermes_version}</dd>
+            </div>
+          )}
+          {platforms.length > 0 && (
+            <div>
+              <dt class="sr-only">対応 OS</dt>
+              <dd>{platforms.join("、")}</dd>
+            </div>
+          )}
+        </dl>
+      )}
     </div>
   )
 }
 
 <style>
-  .page-metadata {
+  .hd-page-title {
+    padding-top: 1rem;
+  }
+
+  .hd-app-path {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 0.75rem;
-    margin-top: 1rem;
-    color: var(--sl-color-gray-3);
+    gap: 0.375rem;
+    margin: 0 0 0.875rem;
     font-size: var(--sl-text-xs);
     line-height: 1.5;
+    color: var(--hd-text-muted);
   }
 
-  .status,
-  .metadata-tag {
+  .hd-app-path-step {
+    border: 1px solid var(--hd-line-strong);
+    border-radius: var(--hd-radius-small);
+    padding: 0.0625rem 0.5rem;
+    color: var(--hd-text);
+    white-space: nowrap;
+  }
+
+  .hd-app-path-step.is-last {
+    border-color: var(--hd-current-bar);
+    color: var(--hd-text-strong);
+    font-weight: bold;
+  }
+
+  .hd-app-path-separator {
+    color: var(--hd-text-muted);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: var(--sl-text-h1);
+    font-weight: bold;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    color: var(--hd-text-strong);
+    text-wrap: balance;
+  }
+
+  .hd-page-lead {
+    margin: 0.875rem 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.8;
+    color: var(--hd-text);
+    text-wrap: pretty;
+  }
+
+  /* 確認情報: 小さく 1 行に。区切りは細い縦の罫 */
+  .hd-verification {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0;
+    margin: 1.25rem 0 0;
+    border-top: 1px solid var(--hd-line);
+    padding-top: 0.875rem;
+    font-size: var(--sl-text-xs);
+    line-height: 1.5;
+    color: var(--hd-text-muted);
+  }
+
+  .hd-verification > div {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding-inline: 0.875rem;
+    border-inline-start: 1px solid var(--hd-line-strong);
+  }
+
+  .hd-verification > div:first-child {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .hd-verification dt,
+  .hd-verification dd {
+    margin: 0;
+    padding: 0;
+    font-weight: normal;
+  }
+
+  .hd-verification dd {
     display: inline-flex;
     align-items: center;
-    border: 1px solid var(--sl-color-green);
-    border-radius: 999px;
-    padding: 0.1rem 0.5rem;
-    color: var(--sl-color-green-high);
-    background: color-mix(in srgb, var(--sl-color-green) 12%, transparent);
-    font-weight: 600;
+    gap: 0.375rem;
+    color: var(--hd-text);
+    font-variant-numeric: tabular-nums;
   }
 
-  .status.review {
-    border-color: var(--sl-color-orange);
-    color: var(--sl-color-orange-high);
-    background: color-mix(in srgb, var(--sl-color-orange) 12%, transparent);
+  .hd-verification-status dd {
+    color: var(--hd-text-strong);
+    font-weight: bold;
   }
 
-  .metadata-tag {
-    border-color: var(--sl-color-hairline-light);
-    color: var(--sl-color-gray-2);
-    background: var(--sl-color-gray-6);
-    font-weight: 500;
+  .hd-verification-status :global(svg) {
+    color: var(--hd-link);
   }
 
-  code {
-    font-size: 0.9em;
+  .hd-verification-status.is-review :global(svg) {
+    color: var(--hd-mustard);
+  }
+
+  /* 入門コースの章: ねらいと前提 */
+  .hd-chapter-brief {
+    display: grid;
+    gap: 0.875rem;
+    margin: 1.5rem 0 0;
+    border-inline-start: 3px solid var(--hd-current-bar);
+    padding: 0.25rem 0 0.25rem 1.125rem;
+  }
+
+  .hd-chapter-brief dt {
+    font-size: var(--sl-text-xs);
+    font-weight: bold;
+    color: var(--hd-text-muted);
+  }
+
+  .hd-chapter-brief dd {
+    margin: 0.125rem 0 0;
+    padding: 0;
+    color: var(--hd-text-strong);
+    line-height: 1.75;
+  }
+
+  .hd-chapter-brief ul {
+    margin: 0;
+    padding-inline-start: 1.25rem;
   }
 </style>

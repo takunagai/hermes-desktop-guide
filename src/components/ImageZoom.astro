@@ -1,0 +1,105 @@
+---
+// 本文の画像（画面写真など）を、押すと大きく見られるようにする。
+// <dialog> を 1 つ置き、小さなスクリプトで開閉する。JavaScript が無くても本文はそのまま読める。
+// 閉じ方: 「閉じる」ボタン、画像の外を押す、Esc キー（<dialog> の標準の動き）。
+---
+
+<dialog class="hd-zoom" aria-label="画像の拡大表示">
+  <form method="dialog">
+    <button type="submit" class="hd-zoom-close">閉じる</button>
+  </form>
+  <img alt="" />
+</dialog>
+
+<script>
+  // 表示幅より元の画像が大きいときだけ、拡大の対象にする。
+  const MINIMUM_ZOOM_RATIO = 1.15;
+
+  const dialog = document.querySelector<HTMLDialogElement>("dialog.hd-zoom");
+  const zoomedImage = dialog?.querySelector("img");
+
+  function openZoom(source: HTMLImageElement): void {
+    if (!dialog || !zoomedImage) return;
+    zoomedImage.src = source.currentSrc || source.src;
+    zoomedImage.alt = source.alt;
+    dialog.showModal();
+  }
+
+  function markZoomable(image: HTMLImageElement): void {
+    const isLargerThanShown = image.naturalWidth > image.clientWidth * MINIMUM_ZOOM_RATIO;
+    if (!isLargerThanShown || image.closest("a, .not-content")) return;
+    image.dataset.zoomable = "";
+    image.tabIndex = 0;
+    image.setAttribute("role", "button");
+    image.setAttribute("aria-label", `画像を拡大: ${image.alt || "画像"}`);
+    image.addEventListener("click", () => openZoom(image));
+    image.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      openZoom(image);
+    });
+  }
+
+  if (dialog && typeof dialog.showModal === "function") {
+    for (const image of document.querySelectorAll<HTMLImageElement>(".sl-markdown-content img")) {
+      if (image.complete) markZoomable(image);
+      else image.addEventListener("load", () => markZoomable(image), { once: true });
+    }
+
+    // 画像の外（ダイアログの地）を押したら閉じる。
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+</script>
+
+<style>
+  .hd-zoom {
+    max-width: min(96vw, 110rem);
+    max-height: 94vh;
+    margin: auto;
+    border: 1px solid var(--hd-line-strong);
+    border-radius: var(--hd-radius-large);
+    padding: 0;
+    background-color: var(--hd-surface-raised);
+    color: var(--hd-text-strong);
+    overflow: auto;
+  }
+
+  .hd-zoom::backdrop {
+    background-color: rgb(0 0 0 / 0.8);
+  }
+
+  .hd-zoom form {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.5rem;
+    background-color: var(--hd-surface-raised);
+    border-bottom: 1px solid var(--hd-line);
+  }
+
+  .hd-zoom-close {
+    border: 1px solid var(--hd-line-strong);
+    border-radius: var(--hd-radius-medium);
+    padding: 0.5rem 1rem;
+    min-height: 2.75rem;
+    background-color: transparent;
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    font-weight: bold;
+    color: var(--hd-text-strong);
+    cursor: pointer;
+  }
+
+  .hd-zoom-close:hover {
+    border-color: var(--hd-current-bar);
+  }
+
+  .hd-zoom img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+</style>

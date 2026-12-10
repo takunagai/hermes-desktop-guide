@@ -1,0 +1,124 @@
+---
+// ページの一覧（タイトルと説明の行を、罫で区切って並べる）。入口ページで使う。
+// isNumbered のときは番号付きの並び（入門コースのように、順番に意味があるものだけ）。
+import type { ResolvedPage } from "../lib/navigation";
+import Icon from "./Icon.astro";
+
+interface Props {
+  pages: ResolvedPage[];
+  isNumbered?: boolean;
+}
+
+const { pages, isNumbered = false } = Astro.props;
+const ListTag = isNumbered ? "ol" : "ul";
+---
+
+<ListTag class:list={["page-rows", { "is-numbered": isNumbered }]}>
+  {
+    pages.map((page, index) => (
+      <li>
+        <a href={page.href}>
+          {isNumbered && (
+            <span class="page-row-number hd-display" aria-hidden="true">
+              {page.chapter ?? index + 1}
+            </span>
+          )}
+          <span class="page-row-text">
+            <span class="page-row-title">
+              {page.label}
+              {page.highlight && <span class="hd-mark">{page.highlight}</span>}
+            </span>
+            {page.description && <span class="page-row-description">{page.description}</span>}
+          </span>
+          <Icon name="chevron-right" size="1.25rem" />
+        </a>
+      </li>
+    ))
+  }
+</ListTag>
+
+<style>
+  .page-rows {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--hd-line-strong);
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 1px solid var(--hd-line);
+    padding: 1rem 0.25rem;
+    min-height: 4rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .page-row-number {
+    flex: none;
+    width: 2.25rem;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--hd-text-muted);
+  }
+
+  .page-row-text {
+    display: grid;
+    flex: 1;
+    gap: 0.1875rem;
+    min-width: 0;
+  }
+
+  .page-row-title {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.0625rem;
+    font-weight: bold;
+    line-height: 1.5;
+    color: var(--hd-text-strong);
+  }
+
+  .page-row-description {
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--hd-text-muted);
+    text-wrap: pretty;
+  }
+
+  a :global(svg) {
+    color: var(--hd-text-muted);
+  }
+
+  a:hover .page-row-title,
+  a:hover .page-row-number,
+  a:hover :global(svg) {
+    color: var(--hd-link);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a :global(svg) {
+      transition: transform 0.15s ease;
+    }
+
+    a:hover :global(svg) {
+      transform: translateX(0.25rem);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .page-rows:not(.is-numbered) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 3rem;
+      border-top: 0;
+    }
+
+    .page-rows:not(.is-numbered) > li:nth-child(-n + 2) > a {
+      border-top: 1px solid var(--hd-line-strong);
+    }
+  }
+</style>

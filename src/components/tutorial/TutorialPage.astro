@@ -1,0 +1,44 @@
+---
+// 入門コース・概念解説・実践レシピ（tutorials コレクション）の 1 ページを、Starlight の枠に入れて描く。
+// 3 つのルート（src/pages/learn|concepts|recipes/[...slug].astro）が共通で使う。
+// 題字・確認情報・章の位置は PageTitle.astro が、frontmatter とナビゲーションのデータから描く。
+import type { CollectionEntry } from "astro:content";
+import { render } from "astro:content";
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+
+interface Props {
+  entry: CollectionEntry<"tutorials">;
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const { data } = entry;
+
+// 入門コースの章は、ねらいと前提を題字の下に出す（PageTitle.astro が読む）。
+if (data.chapter !== undefined) {
+  Astro.locals.hermesPage = {
+    kind: "chapter",
+    goal: data.goal,
+    prerequisite: data.prerequisite,
+  };
+}
+
+const frontmatter = {
+  title: data.title,
+  description: data.description,
+  slug: data.slug,
+  editUrl: false as const,
+  app_path: data.app_path,
+  tags: data.tags,
+  audience: data.audience,
+  platforms: data.platforms,
+  status: data.status,
+  hermes_version: data.hermes_version,
+  hermes_commit: data.hermes_commit,
+  verified: data.verified,
+};
+---
+
+<StarlightPage frontmatter={frontmatter} headings={headings}>
+  <Content />
+</StarlightPage>

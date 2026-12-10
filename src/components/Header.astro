@@ -1,0 +1,88 @@
+---
+// ヘッダー（Starlight の Header の上書き）。
+// 左からサイト名と対応バージョン、セクションの切り替え、検索、GitHub、テーマ切り替え。
+// 検索・SNS リンク・テーマ切り替えは Starlight 標準の部品をそのまま使う。
+import SocialIcons from "@astrojs/starlight/components/SocialIcons.astro";
+import ThemeSelect from "@astrojs/starlight/components/ThemeSelect.astro";
+import Search from "./Search.astro";
+import SectionTabs from "./SectionTabs.astro";
+import SiteTitle from "./SiteTitle.astro";
+---
+
+<div class="hd-header">
+  <div class="hd-header-title">
+    <SiteTitle />
+  </div>
+  <div class="hd-header-tabs print:hidden">
+    <SectionTabs />
+  </div>
+  <div class="hd-header-search print:hidden">
+    <Search />
+  </div>
+  <div class="hd-header-tools sl-hidden md:sl-flex print:hidden">
+    <div class="sl-flex social-icons">
+      <SocialIcons />
+    </div>
+    <ThemeSelect />
+  </div>
+</div>
+
+<style>
+  .hd-header {
+    display: flex;
+    align-items: center;
+    gap: var(--sl-nav-gap);
+    height: 100%;
+  }
+
+  .hd-header-title {
+    flex: none;
+    min-width: 0;
+    /* フォーカスの輪が切れないよう、内側に余白を取って打ち消す */
+    padding: 0.25rem;
+    margin: -0.25rem;
+  }
+
+  .hd-header-tabs {
+    display: none;
+    align-self: stretch;
+    min-width: 0;
+  }
+
+  .hd-header-search {
+    display: flex;
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .hd-header-tools,
+  .social-icons {
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .social-icons::after {
+    content: "";
+    height: 1.5rem;
+    border-inline-end: 1px solid var(--hd-line-strong);
+  }
+
+  @media (min-width: 50rem) {
+    .hd-header-title {
+      /* 広い画面では、サイト名の右端をサイドバーの幅にそろえない（タブを詰めて置く） */
+      margin-inline-end: 0.5rem;
+    }
+
+    .hd-header-search {
+      justify-content: flex-end;
+    }
+  }
+
+  /* セクションのタブは、5 つが収まる幅から出す。それより狭い幅では、サイドバーの上の切り替えを使う */
+  @media (min-width: 66rem) {
+    .hd-header-tabs {
+      display: flex;
+    }
+  }
+</style>

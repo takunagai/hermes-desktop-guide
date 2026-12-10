@@ -1,0 +1,129 @@
+---
+// 入門コースの章の位置（第何章か・全何章か）と、章どうしを行き来する小さな道しるべ。
+// 章の数と並びは、コレクションの chapter から決まる（数を直書きしない）。
+import type { ResolvedPage } from "../../lib/navigation";
+
+interface Props {
+  chapters: ResolvedPage[];
+  currentIndex: number;
+}
+
+const { chapters, currentIndex } = Astro.props;
+const currentNumber = chapters[currentIndex]?.chapter ?? currentIndex + 1;
+---
+
+<nav class="hd-chapter-progress" aria-label="入門コースの章">
+  <p class="hd-chapter-position">
+    <a href="/learn/">入門コース</a>
+    <span class="hd-chapter-number">
+      <span class="hd-display hd-chapter-current">{currentNumber}</span>
+      <span class="hd-chapter-total">
+        <span class="sr-only">章目（全</span><span aria-hidden="true">/ </span>{
+          chapters.length
+        }<span class="sr-only">章）</span>
+      </span>
+    </span>
+  </p>
+  <ol>
+    {
+      chapters.map((chapter, index) => (
+        <li
+          class:list={{
+            "is-done": index < currentIndex,
+            "is-current": index === currentIndex,
+          }}
+        >
+          <a
+            href={chapter.href}
+            aria-current={index === currentIndex ? "page" : undefined}
+            title={`${chapter.chapter ?? index + 1}. ${chapter.title}`}
+          >
+            <span class="sr-only">
+              {chapter.chapter ?? index + 1}. {chapter.title}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .hd-chapter-progress {
+    margin-bottom: 1.25rem;
+  }
+
+  .hd-chapter-position {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0;
+    font-size: var(--sl-text-sm);
+    font-weight: bold;
+  }
+
+  .hd-chapter-position a {
+    color: var(--hd-text-muted);
+    text-decoration: none;
+  }
+
+  .hd-chapter-position a:hover {
+    color: var(--hd-link);
+  }
+
+  .hd-chapter-number {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    color: var(--hd-text-muted);
+  }
+
+  .hd-chapter-current {
+    font-size: 3rem;
+    line-height: 0.9;
+    color: var(--hd-text-strong);
+  }
+
+  .hd-chapter-total {
+    font-family: var(--hd-font-display);
+    font-size: 1.25rem;
+  }
+
+  ol {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 0.25rem;
+    margin: 0.625rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li a {
+    display: block;
+    /* 線は細いが、押せる範囲は上下に広げる */
+    padding-block: 0.625rem;
+    margin-block: -0.625rem;
+  }
+
+  li a::before {
+    content: "";
+    display: block;
+    height: 3px;
+    border-radius: 2px;
+    background-color: var(--hd-line-strong);
+  }
+
+  li.is-done a::before {
+    background-color: var(--hd-text-muted);
+  }
+
+  li.is-current a::before {
+    background-color: var(--hd-current-bar);
+  }
+
+  li a:hover::before {
+    background-color: var(--hd-link);
+  }
+</style>

@@ -9,6 +9,8 @@ import { z } from "astro/zod";
 const sharedMetadataFields = {
   slug: z.string(),
   aliases: z.array(z.string()).optional(),
+  // アプリでの場所（例: ["設定", "外観と通知", "外観"]）。PageTitle がパンくずとして出す。
+  app_path: z.array(z.string()).optional(),
   tags: z.array(z.string()).default([]),
   audience: z.array(z.string()).default([]),
   platforms: z.array(z.string()).default([]),

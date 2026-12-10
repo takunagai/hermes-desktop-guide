@@ -1,0 +1,81 @@
+---
+// ヘッダーのセクション切り替え。並びは src/data/navigation.ts のセクションそのまま。
+const { navigation, sectionId } = Astro.locals.hermesNavigation ?? {};
+const sections = navigation?.sections ?? [];
+---
+
+{
+  sections.length > 0 && (
+    <nav class="hd-tabs" aria-label="セクション">
+      <ul>
+        {sections.map((section) => (
+          <li>
+            <a href={section.href} aria-current={section.id === sectionId ? "true" : undefined}>
+              {section.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .hd-tabs,
+  .hd-tabs ul {
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+  }
+
+  .hd-tabs ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    gap: 0.125rem;
+  }
+
+  .hd-tabs li {
+    display: flex;
+  }
+
+  .hd-tabs a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    /* ヘッダーの上下の余白まで押せる範囲を広げ、下の罫に現在地の線を重ねる */
+    margin-block: calc(-1 * var(--sl-nav-pad-y));
+    padding-inline: 0.75rem;
+    font-size: var(--sl-text-sm);
+    font-weight: bold;
+    color: var(--hd-text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: 0;
+  }
+
+  .hd-tabs a:hover {
+    color: var(--hd-text-strong);
+  }
+
+  .hd-tabs a::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0.75rem;
+    bottom: 0;
+    height: 2px;
+    background-color: transparent;
+  }
+
+  .hd-tabs a[aria-current="true"] {
+    color: var(--hd-text-strong);
+  }
+
+  .hd-tabs a[aria-current="true"]::after {
+    background-color: var(--hd-current-bar);
+  }
+
+  .hd-tabs a:focus-visible {
+    outline-offset: -4px;
+  }
+</style>

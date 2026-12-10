@@ -1,0 +1,38 @@
+---
+// 線画アイコン（Tabler Icons）。データは src/data/icons.ts の 1 か所にある。
+// 飾りとして描く（aria-hidden）。意味は必ず隣の文字で伝える。
+import { ICONS, type IconName } from "../data/icons";
+
+interface Props {
+  name: IconName;
+  /** CSS の長さ。既定は文字の大きさに合わせる。 */
+  size?: string;
+  class?: string;
+}
+
+const { name, size = "1.25em", class: className } = Astro.props;
+---
+
+<svg
+  class:list={["hermes-icon", className]}
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  width={size}
+  height={size}
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  set:html={ICONS[name]}
+/>
+
+<style>
+  .hermes-icon {
+    flex: none;
+    display: inline-block;
+    vertical-align: -0.2em;
+  }
+</style>
