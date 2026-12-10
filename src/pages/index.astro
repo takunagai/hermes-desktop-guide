@@ -11,6 +11,7 @@ import AppMap from "../components/home/AppMap.astro";
 import {
   CHANGELOG_SLUG,
   HOME_TASKS,
+  MIGRATION_NOTICE,
   OFFICIAL_LINKS_SLUG,
   SETTINGS_INDEX_FACTS,
   SETTINGS_INDEX_SLUG,
@@ -45,6 +46,7 @@ const learnGroups = ["concepts", "recipes", "guides"].flatMap((groupId) => {
 
 const { screenCount, itemCount } = SETTINGS_INDEX_FACTS;
 const updates = SITE_UPDATES.slice(0, HOME_UPDATE_LIMIT);
+const migrationPage = findFirstExistingPage(navigation, MIGRATION_NOTICE.slugs);
 
 const frontmatter = {
   title: "Hermes Desktop ガイド",
@@ -116,6 +118,24 @@ const frontmatter = {
         </div>
       </div>
     </section>
+
+    <!-- 旧版から来た人への案内（行き先のページがあるときだけ） -->
+    {
+      migrationPage && (
+        <aside class="notice" aria-label="旧版をお使いだった方へ">
+          <div class="hd-wrap notice-inner">
+            <p>
+              <span class="hd-mark">{MIGRATION_NOTICE.mark}</span>
+              <span class="hd-phrase">{MIGRATION_NOTICE.text}</span>
+            </p>
+            <a href={migrationPage.href}>
+              {MIGRATION_NOTICE.linkLabel}
+              <Icon name="arrow-right" size="1.125rem" />
+            </a>
+          </div>
+        </aside>
+      )
+    }
 
     <!-- ヘッダーのタブもメニューも出ない幅（50〜66rem）でだけ出す、セクションの帯 -->
     <nav class="section-strip" aria-label="セクション">
@@ -601,6 +621,50 @@ const frontmatter = {
     .hero-search {
       max-width: 27rem;
     }
+  }
+
+  /* ── 旧版から来た人への案内 ── */
+  .notice {
+    border-bottom: 1px solid var(--hd-line);
+    background-color: var(--hd-surface-tint);
+  }
+
+  .notice-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-block: 0.875rem;
+  }
+
+  .notice p {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--hd-text-strong);
+  }
+
+  .notice .hd-mark {
+    flex: none;
+  }
+
+  .notice a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+    font-weight: bold;
+    color: var(--hd-link);
+    white-space: nowrap;
+  }
+
+  .notice a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 
   /* ── セクションの帯（中間の幅だけ） ── */

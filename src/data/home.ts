@@ -11,6 +11,17 @@ export const SETTINGS_INDEX_FACTS: {
   itemCount: undefined,
 };
 
+/**
+ * ヒーローのすぐ下に出す、旧版から来た人への案内。
+ * 行き先のページ（slugs の先頭から順に、存在するもの）が無い間は、帯ごと出さない。
+ */
+export const MIGRATION_NOTICE = {
+  mark: "v1.0",
+  text: "アプリの画面が新しくなりました。前の版の設定や画面がどこへ移ったかは、対応表で確かめられます。",
+  linkLabel: "移行ガイドを開く",
+  slugs: ["reference/ui-migration"],
+} as const;
+
 /** 全設定項目索引のページ。 */
 export const SETTINGS_INDEX_SLUG = "reference/settings-index";
 /** 変更履歴のページ（「最近の更新」の続き）。 */
