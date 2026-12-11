@@ -1,67 +1,74 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" role="img"
-  aria-label="中央のHermes Agentコアを囲むように、Desktop App・CLI・TUI・Web Dashboardの4つの入り口が配置され、それぞれが双方向にコアと接続している図">
-  <title>Hermes Agent のアーキテクチャ ─ 4つの入り口と共有コア</title>
-  <desc>中央の「Hermes Agent コア（設定・APIキー・セッション・スキル・メモリ）」を、Desktop App・CLI・TUI・Web Dashboard の4つの入り口が囲み、各入り口がコアと双方向に接続している。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 486" role="img"
+  aria-label="Desktop・Webapp・CLIとTUI・メッセージング・スマートフォンの5つの入口が、マシンの上で動くHermes Agentの同じコアに双方向でつながる図">
+  <title>同じコアに、いくつもの入口</title>
+  <desc>上に5つの入口（Desktop、Webapp、CLI・TUI、メッセージング、スマートフォン）を並べ、それぞれがマシンの上で動くHermes Agentのコアと双方向に接続している。エージェント・チャット・メモリ・スキル・キーはコアの側に1か所だけ置かれ、ルーティンとメッセージングのボットもマシンの上で動く。入口は中身を見る窓にすぎない。</desc>
   <style>
-    text {
-      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
-      font-weight: bold;
-    }
-    .core-rect { fill: #4f46e5; }
-    .entry-rect { fill: #ffffff; stroke: #c7d2fe; stroke-width: 1.5; }
-    .core-title { fill: #ffffff; }
-    .core-sub { fill: #e0e7ff; font-weight: normal; }
-    .entry-label { fill: #312e81; }
-    .entry-kind { fill: #6366f1; font-weight: normal; }
-    .link { stroke: #818cf8; stroke-width: 2.5; }
-    .arrowhead { fill: #818cf8; }
+    text { font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; font-weight: bold; }
+    .box { fill: #ffffff; stroke: #c7d2fe; stroke-width: 1.5; }
+    .box-accent { fill: #4f46e5; }
+    .frame { fill: #eef2ff; stroke: #6366f1; stroke-width: 1.5; stroke-dasharray: 7 5; }
+    .label { fill: #312e81; }
+    .label-accent { fill: #ffffff; }
+    .sub { fill: #475569; font-weight: normal; }
+    .sub-accent { fill: #e0e7ff; font-weight: normal; }
+    .note { fill: #6b7280; font-weight: normal; }
+    .link { stroke: #6366f1; stroke-width: 2.5; fill: none; }
+    .arrowhead { fill: #6366f1; }
     @media (prefers-color-scheme: dark) {
-      .core-rect { fill: #6366f1; }
-      .entry-rect { fill: #1e1b3a; stroke: #4338ca; }
-      .core-title { fill: #ffffff; }
-      .core-sub { fill: #c7d2fe; }
-      .entry-label { fill: #e0e7ff; }
-      .entry-kind { fill: #a5b4fc; }
-      .link { stroke: #a5b4fc; }
-      .arrowhead { fill: #a5b4fc; }
+      .box { fill: #1e1b3a; stroke: #4338ca; }
+      .box-accent { fill: #6366f1; }
+      .frame { fill: #181633; stroke: #818cf8; }
+      .label { fill: #e0e7ff; }
+      .sub { fill: #cbd5e1; }
     }
   </style>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5"
-      markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" class="arrowhead" />
     </marker>
   </defs>
 
-  <!-- 接続線（双方向）。各入り口とコアが同じ設定・セッションを共有することを示す。 -->
-  <line class="link" x1="380" y1="100" x2="380" y2="178" marker-start="url(#arrow)" marker-end="url(#arrow)" />
-  <line class="link" x1="202" y1="237" x2="273" y2="237" marker-start="url(#arrow)" marker-end="url(#arrow)" />
-  <line class="link" x1="558" y1="237" x2="487" y2="237" marker-start="url(#arrow)" marker-end="url(#arrow)" />
-  <line class="link" x1="380" y1="370" x2="380" y2="296" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+  <!-- 入口（上段に 5 つ） -->
+  <rect class="box" x="20" y="36" width="128" height="72" rx="10" />
+  <text class="label" x="84" y="66" text-anchor="middle" font-size="16">Desktop</text>
+  <text class="sub" x="84" y="90" text-anchor="middle" font-size="12.5">アプリ</text>
 
-  <!-- 中央コア -->
-  <rect class="core-rect" x="275" y="178" width="210" height="118" rx="14" />
-  <text class="core-title" x="380" y="216" text-anchor="middle" font-size="21">Hermes Agent コア</text>
-  <text class="core-sub" x="380" y="246" text-anchor="middle" font-size="12.5">設定・APIキー・セッション</text>
-  <text class="core-sub" x="380" y="266" text-anchor="middle" font-size="12.5">スキル・メモリ</text>
+  <rect class="box" x="158" y="36" width="128" height="72" rx="10" />
+  <text class="label" x="222" y="66" text-anchor="middle" font-size="16">Webapp</text>
+  <text class="sub" x="222" y="90" text-anchor="middle" font-size="12.5">ブラウザーのタブ</text>
 
-  <!-- 入り口1: Desktop App（上） -->
-  <rect class="entry-rect" x="288" y="42" width="184" height="58" rx="10" />
-  <text class="entry-kind" x="380" y="64" text-anchor="middle" font-size="10.5">入り口</text>
-  <text class="entry-label" x="380" y="84" text-anchor="middle" font-size="16.5">Desktop App</text>
+  <rect class="box" x="296" y="36" width="128" height="72" rx="10" />
+  <text class="label" x="360" y="66" text-anchor="middle" font-size="16">CLI・TUI</text>
+  <text class="sub" x="360" y="90" text-anchor="middle" font-size="12.5">ターミナル</text>
 
-  <!-- 入り口2: Web Dashboard（左） -->
-  <rect class="entry-rect" x="30" y="208" width="172" height="58" rx="10" />
-  <text class="entry-kind" x="116" y="230" text-anchor="middle" font-size="10.5">入り口</text>
-  <text class="entry-label" x="116" y="250" text-anchor="middle" font-size="16.5">Web Dashboard</text>
+  <rect class="box" x="434" y="36" width="128" height="72" rx="10" />
+  <text class="label" x="498" y="66" text-anchor="middle" font-size="16">メッセージング</text>
+  <text class="sub" x="498" y="90" text-anchor="middle" font-size="12.5">Slack など</text>
 
-  <!-- 入り口3: CLI（右） -->
-  <rect class="entry-rect" x="558" y="208" width="172" height="58" rx="10" />
-  <text class="entry-kind" x="644" y="230" text-anchor="middle" font-size="10.5">入り口</text>
-  <text class="entry-label" x="644" y="250" text-anchor="middle" font-size="16.5">CLI</text>
+  <rect class="box" x="572" y="36" width="128" height="72" rx="10" />
+  <text class="label" x="636" y="66" text-anchor="middle" font-size="16">スマートフォン</text>
+  <text class="sub" x="636" y="90" text-anchor="middle" font-size="12.5">Hermes Mobile</text>
 
-  <!-- 入り口4: TUI（下） -->
-  <rect class="entry-rect" x="288" y="370" width="184" height="58" rx="10" />
-  <text class="entry-kind" x="380" y="392" text-anchor="middle" font-size="10.5">入り口</text>
-  <text class="entry-label" x="380" y="412" text-anchor="middle" font-size="16.5">TUI</text>
+  <!-- マシン（コアが動くコンピューター） -->
+  <rect class="frame" x="110" y="170" width="500" height="250" rx="14" />
+  <text class="label" x="134" y="404" font-size="15">マシン</text>
+  <text class="sub" x="190" y="404" font-size="12.5">コアが動くコンピューター</text>
+
+  <!-- 入口 ⇔ コア（双方向） -->
+  <line class="link" x1="84" y1="110" x2="236" y2="226" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+  <line class="link" x1="222" y1="110" x2="298" y2="226" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+  <line class="link" x1="360" y1="110" x2="360" y2="226" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+  <line class="link" x1="498" y1="110" x2="422" y2="226" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+  <line class="link" x1="636" y1="110" x2="484" y2="226" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+
+  <!-- コア -->
+  <rect class="box-accent" x="190" y="228" width="340" height="96" rx="12" />
+  <text class="label-accent" x="360" y="268" text-anchor="middle" font-size="19">Hermes Agent のコア</text>
+  <text class="sub-accent" x="360" y="296" text-anchor="middle" font-size="13">エージェント・チャット・メモリ・スキル・キー</text>
+
+  <!-- マシンの上で動くもの -->
+  <text class="sub" x="360" y="360" text-anchor="middle" font-size="13">ルーティンとメッセージングのボットも、マシンの上で動く</text>
+
+  <!-- 要点 -->
+  <text class="note" x="360" y="458" text-anchor="middle" font-size="13">入口は中身を見る窓。中身はマシンの側に 1 か所だけある</text>
 </svg>

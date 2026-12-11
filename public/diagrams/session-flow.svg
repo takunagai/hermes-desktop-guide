@@ -1,28 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" role="img"
-  aria-label="セッションの中にあるコンテキストの窓と、セッションをまたいで残るメモリの関係。会話の要点がメモリへ流れ、次の会話でコンテキストへ戻る循環を示した図">
-  <title>セッション・コンテキスト・メモリの循環</title>
-  <desc>セッション（会話のまとまり）の中にコンテキスト（毎ターン渡す有限の窓）があり、会話の要点がメモリ（セッションをまたぐ長期記憶）へ流れ、次のセッション開始時にメモリからコンテキストへ注入される循環を示す。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" role="img"
+  aria-label="指示・メモリ・スキルとツール定義・会話の履歴をまとめたコンテキストが毎回モデルへ渡り、モデルが呼んだツールの結果が会話に加わってコンテキストへ戻る流れを示した図">
+  <title>1 回のやり取りで、コンテキストがモデルへ渡る流れ</title>
+  <desc>左の枠がコンテキスト（モデルが毎回読む机。容量に上限がある）。中に、指示（SOUL.md・ルール）、メモリ・ユーザープロフィール、スキル・ツール定義（MCPを含む）、会話の履歴・添付が積まれている。コンテキストはまとめてモデルへ渡り、モデルは応答を返すか、ツールを呼ぶ。ツールの結果は会話に加わり、次の読み込みでコンテキストに入る。</desc>
   <style>
     text { font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; font-weight: bold; }
     .box { fill: #ffffff; stroke: #c7d2fe; stroke-width: 1.5; }
     .box-accent { fill: #4f46e5; }
-    .session { fill: #eef2ff; stroke: #c7d2fe; stroke-width: 1.5; stroke-dasharray: 7 5; }
+    .frame { fill: #eef2ff; stroke: #6366f1; stroke-width: 1.5; stroke-dasharray: 7 5; }
     .label { fill: #312e81; }
     .label-accent { fill: #ffffff; }
     .sub { fill: #475569; font-weight: normal; }
     .sub-accent { fill: #e0e7ff; font-weight: normal; }
-    .note { fill: #64748b; font-weight: normal; }
-    .link { stroke: #818cf8; stroke-width: 2.5; fill: none; }
-    .arrowhead { fill: #818cf8; }
+    .note { fill: #6b7280; font-weight: normal; }
+    .link { stroke: #6366f1; stroke-width: 2.5; fill: none; }
+    .arrowhead { fill: #6366f1; }
     @media (prefers-color-scheme: dark) {
       .box { fill: #1e1b3a; stroke: #4338ca; }
       .box-accent { fill: #6366f1; }
-      .session { fill: #181633; stroke: #4338ca; }
+      .frame { fill: #181633; stroke: #818cf8; }
       .label { fill: #e0e7ff; }
       .sub { fill: #cbd5e1; }
-      .note { fill: #94a3b8; }
-      .link { stroke: #a5b4fc; }
-      .arrowhead { fill: #a5b4fc; }
     }
   </style>
   <defs>
@@ -31,27 +28,51 @@
     </marker>
   </defs>
 
-  <!-- セッション枠（会話のまとまり） -->
-  <rect class="session" x="40" y="64" width="300" height="276" rx="14" />
-  <text class="note" x="190" y="92" text-anchor="middle" font-size="12.5">セッション（会話のまとまり）</text>
+  <!-- コンテキスト（机） -->
+  <rect class="frame" x="20" y="24" width="316" height="372" rx="14" />
+  <text class="label" x="40" y="56" font-size="17">コンテキスト</text>
+  <text class="sub" x="40" y="80" font-size="12.5">モデルが毎回読む机。容量に上限がある</text>
 
-  <!-- コンテキスト枠（毎ターンの有限の窓） -->
-  <rect class="box-accent" x="68" y="118" width="244" height="170" rx="12" />
-  <text class="label-accent" x="190" y="172" text-anchor="middle" font-size="17">コンテキスト</text>
-  <text class="sub-accent" x="190" y="202" text-anchor="middle" font-size="12.5">モデルに毎ターン渡す窓</text>
-  <text class="sub-accent" x="190" y="224" text-anchor="middle" font-size="12.5">（有限）</text>
+  <rect class="box" x="40" y="98" width="276" height="62" rx="10" />
+  <text class="label" x="58" y="124" font-size="14.5">指示</text>
+  <text class="sub" x="58" y="146" font-size="12.5">SOUL.md・ルール</text>
 
-  <!-- メモリ枠（長期記憶） -->
-  <rect class="box" x="436" y="118" width="244" height="170" rx="12" />
-  <text class="label" x="558" y="172" text-anchor="middle" font-size="17">メモリ</text>
-  <text class="sub" x="558" y="202" text-anchor="middle" font-size="12.5">セッションをまたぐ</text>
-  <text class="sub" x="558" y="224" text-anchor="middle" font-size="12.5">長期記憶</text>
+  <rect class="box" x="40" y="170" width="276" height="62" rx="10" />
+  <text class="label" x="58" y="196" font-size="14.5">メモリ</text>
+  <text class="sub" x="58" y="218" font-size="12.5">MEMORY.md・USER.md</text>
 
-  <!-- 会話の要点 → メモリ -->
-  <line class="link" x1="318" y1="172" x2="430" y2="172" marker-end="url(#arrow)" />
-  <text class="note" x="374" y="160" text-anchor="middle" font-size="11.5">会話の要点</text>
+  <rect class="box" x="40" y="242" width="276" height="62" rx="10" />
+  <text class="label" x="58" y="268" font-size="14.5">スキル・ツール定義</text>
+  <text class="sub" x="58" y="290" font-size="12.5">MCP サーバーのツールも含む</text>
 
-  <!-- 次の開始で メモリ → コンテキスト へ注入 -->
-  <line class="link" x1="430" y1="234" x2="318" y2="234" marker-end="url(#arrow)" />
-  <text class="note" x="374" y="254" text-anchor="middle" font-size="11.5">次の開始で注入</text>
+  <rect class="box" x="40" y="314" width="276" height="62" rx="10" />
+  <text class="label" x="58" y="340" font-size="14.5">会話の履歴</text>
+  <text class="sub" x="58" y="362" font-size="12.5">やり取り・添付・ツールの結果</text>
+
+  <!-- コンテキスト → モデル -->
+  <line class="link" x1="338" y1="150" x2="446" y2="150" marker-end="url(#arrow)" />
+  <text class="note" x="392" y="138" text-anchor="middle" font-size="12.5">毎回まとめて</text>
+
+  <!-- モデル -->
+  <rect class="box-accent" x="448" y="104" width="140" height="92" rx="12" />
+  <text class="label-accent" x="518" y="146" text-anchor="middle" font-size="18">モデル</text>
+  <text class="sub-accent" x="518" y="172" text-anchor="middle" font-size="12.5">読んで考える</text>
+
+  <!-- モデル → 応答 -->
+  <line class="link" x1="590" y1="150" x2="616" y2="150" marker-end="url(#arrow)" />
+  <rect class="box" x="618" y="114" width="82" height="72" rx="10" />
+  <text class="label" x="659" y="156" text-anchor="middle" font-size="15">応答</text>
+
+  <!-- モデル → ツール -->
+  <line class="link" x1="518" y1="198" x2="518" y2="262" marker-end="url(#arrow)" />
+  <text class="note" x="530" y="236" font-size="12.5">呼び出す</text>
+
+  <!-- ツール -->
+  <rect class="box" x="448" y="264" width="252" height="76" rx="12" />
+  <text class="label" x="574" y="296" text-anchor="middle" font-size="16">ツール</text>
+  <text class="sub" x="574" y="320" text-anchor="middle" font-size="12.5">ファイル・ターミナル・Web・MCP</text>
+
+  <!-- ツールの結果 → 会話の履歴 -->
+  <path class="link" d="M574,342 L574,372 L318,372" marker-end="url(#arrow)" />
+  <text class="note" x="500" y="394" text-anchor="middle" font-size="12.5">結果が会話に加わる</text>
 </svg>

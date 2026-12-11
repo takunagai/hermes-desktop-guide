@@ -1,24 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 350" role="img"
-  aria-label="セッション開始から会話・圧縮・終了を経て、要点がメモリに残り、次のセッションで再び注入されるまでの時間的な流れを示した図">
-  <title>セッションのライフサイクル</title>
-  <desc>セッション開始、会話（コンテキストに蓄積）、上限に近づくと圧縮、セッション終了で要点をメモリへ、次のセッション開始でメモリ・プロファイルを注入、という時間軸の流れと、次のセッションへ戻るループを示す。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 412" role="img"
+  aria-label="チャットを始め、続けるうちにコンテキストが増え、半分まで埋まると圧縮し、あとから再開や検索ができるという一生と、チャットをまたいで残るメモリが次のチャットの始まりに読み込まれる関係を示した図">
+  <title>チャットの一生と、チャットをまたいで残るメモリ</title>
+  <desc>上段に、始める（指示・メモリを読み込む）、続ける（やり取りが積み重なる）、圧縮（半分まで埋まったら古い部分を要約）、再開・検索（履歴は削除するまで残る）を矢印でつなぎ、圧縮から続けるへ戻る矢印で繰り返しを示す。下段のメモリ（MEMORY.md・USER.md）はチャットをまたいで残り、会話の中で役立つ事実が書き留められ、次のチャットの始まりに読み込まれる。</desc>
   <style>
     text { font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; font-weight: bold; }
     .box { fill: #ffffff; stroke: #c7d2fe; stroke-width: 1.5; }
+    .box-accent { fill: #4f46e5; }
     .label { fill: #312e81; }
+    .label-accent { fill: #ffffff; }
     .sub { fill: #475569; font-weight: normal; }
-    .note { fill: #64748b; font-weight: normal; }
-    .link { stroke: #818cf8; stroke-width: 2.5; fill: none; }
-    .loop { stroke: #818cf8; stroke-width: 2.5; fill: none; stroke-dasharray: 7 5; }
-    .arrowhead { fill: #818cf8; }
+    .sub-accent { fill: #e0e7ff; font-weight: normal; }
+    .note { fill: #6b7280; font-weight: normal; }
+    .link { stroke: #6366f1; stroke-width: 2.5; fill: none; }
+    .loop { stroke: #6366f1; stroke-width: 2.5; fill: none; stroke-dasharray: 7 5; }
+    .arrowhead { fill: #6366f1; }
     @media (prefers-color-scheme: dark) {
       .box { fill: #1e1b3a; stroke: #4338ca; }
+      .box-accent { fill: #6366f1; }
       .label { fill: #e0e7ff; }
       .sub { fill: #cbd5e1; }
-      .note { fill: #94a3b8; }
-      .link { stroke: #a5b4fc; }
-      .loop { stroke: #a5b4fc; }
-      .arrowhead { fill: #a5b4fc; }
     }
   </style>
   <defs>
@@ -27,32 +27,44 @@
     </marker>
   </defs>
 
-  <!-- 5ステップを横一列に。各ステップ間を右向き矢印で連結。 -->
-  <!-- 1 -->
-  <rect class="box" x="14" y="96" width="130" height="92" rx="11" />
-  <text class="label" x="79" y="148" text-anchor="middle" font-size="13.5">セッション開始</text>
-  <line class="link" x1="146" y1="142" x2="166" y2="142" marker-end="url(#arrow)" />
-  <!-- 2 -->
-  <rect class="box" x="168" y="96" width="130" height="92" rx="11" />
-  <text class="label" x="233" y="136" text-anchor="middle" font-size="13.5">会話</text>
-  <text class="sub" x="233" y="160" text-anchor="middle" font-size="11">コンテキストに蓄積</text>
-  <line class="link" x1="300" y1="142" x2="320" y2="142" marker-end="url(#arrow)" />
-  <!-- 3 -->
-  <rect class="box" x="322" y="96" width="130" height="92" rx="11" />
-  <text class="label" x="387" y="136" text-anchor="middle" font-size="13.5">圧縮</text>
-  <text class="sub" x="387" y="160" text-anchor="middle" font-size="11">上限に近づくと</text>
-  <line class="link" x1="454" y1="142" x2="474" y2="142" marker-end="url(#arrow)" />
-  <!-- 4 -->
-  <rect class="box" x="476" y="96" width="130" height="92" rx="11" />
-  <text class="label" x="541" y="136" text-anchor="middle" font-size="13.5">セッション終了</text>
-  <text class="sub" x="541" y="160" text-anchor="middle" font-size="11">要点をメモリへ</text>
-  <line class="link" x1="608" y1="142" x2="628" y2="142" marker-end="url(#arrow)" />
-  <!-- 5 -->
-  <rect class="box" x="630" y="96" width="136" height="92" rx="11" />
-  <text class="label" x="698" y="136" text-anchor="middle" font-size="13.5">次の開始</text>
-  <text class="sub" x="698" y="160" text-anchor="middle" font-size="11">メモリ・プロファイル注入</text>
+  <!-- 繰り返し: 圧縮 → 続ける -->
+  <path class="loop" d="M432,110 L432,62 L254,62 L254,108" marker-end="url(#arrow)" />
+  <text class="note" x="343" y="52" text-anchor="middle" font-size="12.5">空きができたら、また続ける</text>
 
-  <!-- ループ: 5 → 1（次のセッションへ） -->
-  <path class="loop" d="M698,188 L698,300 L79,300 L79,188" marker-end="url(#arrow)" />
-  <text class="note" x="388" y="322" text-anchor="middle" font-size="11.5">次のセッションへ（記憶を引き継ぐ）</text>
+  <!-- 1. 始める -->
+  <rect class="box" x="20" y="112" width="152" height="92" rx="11" />
+  <text class="label" x="96" y="152" text-anchor="middle" font-size="16">始める</text>
+  <text class="sub" x="96" y="178" text-anchor="middle" font-size="12">指示・メモリを読み込む</text>
+  <line class="link" x1="174" y1="158" x2="192" y2="158" marker-end="url(#arrow)" />
+
+  <!-- 2. 続ける -->
+  <rect class="box" x="194" y="112" width="152" height="92" rx="11" />
+  <text class="label" x="270" y="152" text-anchor="middle" font-size="16">続ける</text>
+  <text class="sub" x="270" y="178" text-anchor="middle" font-size="12">コンテキストが増える</text>
+  <line class="link" x1="348" y1="158" x2="366" y2="158" marker-end="url(#arrow)" />
+
+  <!-- 3. 圧縮 -->
+  <rect class="box" x="368" y="112" width="152" height="92" rx="11" />
+  <text class="label" x="444" y="152" text-anchor="middle" font-size="16">圧縮</text>
+  <text class="sub" x="444" y="178" text-anchor="middle" font-size="12">半分で古い部分を要約</text>
+  <line class="link" x1="522" y1="158" x2="540" y2="158" marker-end="url(#arrow)" />
+
+  <!-- 4. 再開・検索 -->
+  <rect class="box" x="542" y="112" width="158" height="92" rx="11" />
+  <text class="label" x="621" y="152" text-anchor="middle" font-size="16">再開・検索</text>
+  <text class="sub" x="621" y="178" text-anchor="middle" font-size="12">履歴は削除まで残る</text>
+
+  <!-- 会話 → メモリ（書き留める） -->
+  <line class="link" x1="270" y1="206" x2="270" y2="306" marker-end="url(#arrow)" />
+  <text class="note" x="282" y="262" font-size="12.5">役立つ事実を書き留める</text>
+
+  <!-- メモリ → 始める（読み込む） -->
+  <line class="link" x1="96" y1="306" x2="96" y2="206" marker-end="url(#arrow)" />
+  <text class="note" x="84" y="262" text-anchor="end" font-size="12.5">次の</text>
+  <text class="note" x="84" y="280" text-anchor="end" font-size="12.5">チャットで</text>
+
+  <!-- メモリ（チャットをまたいで残る） -->
+  <rect class="box-accent" x="20" y="308" width="680" height="84" rx="12" />
+  <text class="label-accent" x="360" y="342" text-anchor="middle" font-size="17">メモリ（MEMORY.md・USER.md）</text>
+  <text class="sub-accent" x="360" y="368" text-anchor="middle" font-size="12.5">チャットが終わっても残り、次のチャットの始まりに読み込まれる</text>
 </svg>

@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 import { unified } from "@astrojs/markdown-remark";
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
+import { pluginFocusableCodeBlock } from "./scripts/expressive-code-focusable-pre.ts";
+import rehypeScrollableTable from "./scripts/rehype-scrollable-table.ts";
 import remarkFigureCaption from "./scripts/remark-figure-caption.ts";
 
 const editorialAssets = fileURLToPath(new URL("./src/assets/editorial", import.meta.url));
@@ -130,6 +132,38 @@ const retiredPageRedirects = {
   "dashboard/bots": "chat/group-chats",
 };
 
+/**
+ * 検索（Pagefind）の画面の文言を日本語にする Starlight プラグイン。
+ * Starlight 標準の日本語訳には pagefind.* のキーが無く、結果の件数などが英語のまま出るため補う。
+ * src/content/i18n/ は preprocess の生成物の隣にあるので使わず、i18n:setup の injectTranslations で渡す。
+ * 文言の置き換え記号（[COUNT] など）は Pagefind の仕様どおり。
+ * @type {import("@astrojs/starlight/types").StarlightPlugin}
+ */
+const searchTranslationsJa = {
+  name: "hermes-search-translations-ja",
+  hooks: {
+    "i18n:setup": ({ injectTranslations }) => {
+      injectTranslations({
+        ja: {
+          "pagefind.clear_search": "クリア",
+          "pagefind.load_more": "さらに表示",
+          "pagefind.search_label": "このサイトを検索",
+          "pagefind.filters_label": "絞り込み",
+          "pagefind.zero_results": "「[SEARCH_TERM]」に一致する結果はありません",
+          "pagefind.many_results": "「[SEARCH_TERM]」の検索結果: [COUNT] 件",
+          "pagefind.one_result": "「[SEARCH_TERM]」の検索結果: [COUNT] 件",
+          "pagefind.alt_search":
+            "「[SEARCH_TERM]」に一致する結果はありません。代わりに「[DIFFERENT_TERM]」の結果を表示しています",
+          "pagefind.search_suggestion":
+            "「[SEARCH_TERM]」に一致する結果はありません。次の検索を試してください:",
+          "pagefind.searching": "「[SEARCH_TERM]」を検索中...",
+        },
+      });
+    },
+    "config:setup": () => {},
+  },
+};
+
 const vaultSlugs = collectVaultSlugs();
 const activeRetiredRedirects = Object.fromEntries(
   Object.entries(retiredPageRedirects)
@@ -157,6 +191,8 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [remarkFigureCaption],
+      // 横にあふれる表を、キーボードでスクロールできる入れ物で包む。
+      rehypePlugins: [rehypeScrollableTable],
     }),
   },
   integrations: [
@@ -182,6 +218,9 @@ export default defineConfig({
         },
       ],
       // 役割で分けた 3 枚: トークン / サイトの枠 / 本文。部品固有の装飾は各コンポーネントの <style> にある。
+      plugins: [searchTranslationsJa],
+      // 横にスクロールするコードブロックを、キーボードで読めるようにする（書き出し時に tabindex を付ける）。
+      expressiveCode: { plugins: [pluginFocusableCodeBlock()] },
       customCss: ["./src/styles/tokens.css", "./src/styles/chrome.css", "./src/styles/prose.css"],
       components: {
         Header: "./src/components/Header.astro",

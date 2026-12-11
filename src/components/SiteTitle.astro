@@ -87,4 +87,12 @@ const versionInfo = await getSiteVersionInfo();
       display: none;
     }
   }
+
+  /* 幅 50〜66rem はヘッダーにセクションのタブも並ぶので、「ガイド」と「対応」を畳む（Header.astro と対） */
+  @media (min-width: 50rem) and (max-width: 65.99rem) {
+    .hd-site-kind,
+    .hd-version-label {
+      display: none;
+    }
+  }
 </style>

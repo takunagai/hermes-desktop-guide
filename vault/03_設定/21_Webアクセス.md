@@ -31,6 +31,8 @@ verified: '2026-12-10'
 - レールの「設定」→ **コンピューター** → **マシン** → 画面の中ほどにある **Web アクセス** の行
 - `/settings?tab=web-access` のリンク
 
+![設定のマシン（This device に接続した状態）。保存済みの接続と詳細の下に「Web アクセス」の行があり、その下にあなたのコンピューターが続く](@screenshots/settings-machines-web-access-row.webp)
+
 次の 2 つを満たすときだけ表示されます。
 
 - Hermes Desktop アプリで開いている（Webapp の中からは設定できない）

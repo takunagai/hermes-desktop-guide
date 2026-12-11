@@ -11,7 +11,7 @@ tags:
   - mcp
 audience:
   - Hermes Desktop利用者
-status: needs-review
+status: verified
 hermes_version: 1.0.0
 hermes_commit: '2e0157dd'
 verified: '2026-12-10'

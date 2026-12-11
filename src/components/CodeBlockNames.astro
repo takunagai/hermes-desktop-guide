@@ -1,0 +1,36 @@
+---
+// 横にスクロールするコードブロックに、role="region" と番号つきの名前を付ける。
+// <pre> の tabindex は、書き出し時（scripts/expressive-code-focusable-pre.ts）と
+// Expressive Code 標準の仕組み（横にあふれるブロックだけに足し、収まるブロックからは外す）が受け持つ。
+// 名前の無い region は読み上げで区別しにくく、同じ名前が並ぶと axe の landmark-unique に該当するので、
+// 「コードブロック 2」のようにページ内で重ならない名前を、role とそろえて足す。
+// あふれなくなったブロック（画面幅が広がったとき）からは、role と名前をそろえて外す。
+---
+
+<script>
+  const SCROLLABLE_BLOCK_SELECTOR = ".expressive-code pre";
+
+  function isOverflowing(block: HTMLElement): boolean {
+    return block.scrollWidth > block.clientWidth;
+  }
+
+  function updateNames(): void {
+    const blocks = document.querySelectorAll<HTMLElement>(SCROLLABLE_BLOCK_SELECTOR);
+    blocks.forEach((block, index) => {
+      if (isOverflowing(block)) {
+        block.setAttribute("role", "region");
+        block.setAttribute("aria-label", `コードブロック ${index + 1}`);
+      } else {
+        block.removeAttribute("role");
+        block.removeAttribute("aria-label");
+      }
+    });
+  }
+
+  updateNames();
+  // 画面幅の変化や、フォントの読み込みで幅が変わったときに付け直す。
+  const resizeObserver = new ResizeObserver(updateNames);
+  for (const block of document.querySelectorAll(SCROLLABLE_BLOCK_SELECTOR)) {
+    resizeObserver.observe(block);
+  }
+</script>

@@ -1,26 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 460" role="img"
-  aria-label="入り口・接続先バックエンド（ゲートウェイ）・実行バックエンドの3層を縦に積み重ねた図。上の層ほど利用者に近く、下の層ほど実際の処理に近い">
-  <title>Hermes の3層アーキテクチャ</title>
-  <desc>上から、層1 入り口、層2 接続先バックエンド（ゲートウェイ）、層3 実行バックエンドを縦に積み、上の層ほど利用者に近く、下の層ほど実際の処理に近いことを示す。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 470" role="img"
+  aria-label="1台のマシンの上で経理用・開発用・調査用の3つのエージェントが動き、エージェントごとに設定・メモリ・チャットが分かれ、コマンドを実行する場所もエージェントごとに選べることを示した3層の図">
+  <title>マシン・エージェント・実行場所の三つの層</title>
+  <desc>外枠がマシン（Hermesのコアが動くコンピューター。Hermesのプロセスは1つ）。その中に経理用・開発用・調査用の3つのエージェントがあり、それぞれ設定・メモリ・チャットを別々に持つ。各エージェントから下へ、コマンドを実行する場所（マシン上で直接のlocal、Dockerのコンテナ、SSHやクラウドのサンドボックス）へ矢印が伸び、実行場所はマシンとは独立に選べることを示す。</desc>
   <style>
     text { font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; font-weight: bold; }
     .box { fill: #ffffff; stroke: #c7d2fe; stroke-width: 1.5; }
+    .box-accent { fill: #4f46e5; }
+    .frame { fill: #eef2ff; stroke: #6366f1; stroke-width: 1.5; stroke-dasharray: 7 5; }
     .label { fill: #312e81; }
+    .label-accent { fill: #ffffff; }
     .sub { fill: #475569; font-weight: normal; }
-    .note { fill: #64748b; font-weight: normal; }
-    .link { stroke: #818cf8; stroke-width: 2.5; fill: none; }
-    .arrowhead { fill: #818cf8; }
-    .axisline { stroke: #94a3b8; stroke-width: 1.5; }
-    .axistri { fill: #94a3b8; }
+    .sub-accent { fill: #e0e7ff; font-weight: normal; }
+    .note { fill: #6b7280; font-weight: normal; }
+    .link { stroke: #6366f1; stroke-width: 2.5; fill: none; }
+    .arrowhead { fill: #6366f1; }
     @media (prefers-color-scheme: dark) {
       .box { fill: #1e1b3a; stroke: #4338ca; }
+      .box-accent { fill: #6366f1; }
+      .frame { fill: #181633; stroke: #818cf8; }
       .label { fill: #e0e7ff; }
       .sub { fill: #cbd5e1; }
-      .note { fill: #94a3b8; }
-      .link { stroke: #a5b4fc; }
-      .arrowhead { fill: #a5b4fc; }
-      .axisline { stroke: #64748b; }
-      .axistri { fill: #64748b; }
     }
   </style>
   <defs>
@@ -29,29 +28,44 @@
     </marker>
   </defs>
 
-  <!-- 層1: 入り口 -->
-  <rect class="box" x="60" y="44" width="520" height="92" rx="12" />
-  <text class="label" x="84" y="82" font-size="17">層1 ─ 入り口</text>
-  <text class="sub" x="84" y="110" font-size="12.5">Desktop App / CLI / TUI / Web Dashboard ─ 利用者が操作する画面</text>
+  <!-- 層 1: マシン -->
+  <rect class="frame" x="20" y="24" width="680" height="208" rx="14" />
+  <text class="label" x="42" y="56" font-size="17">マシン</text>
+  <text class="sub" x="104" y="56" font-size="13">コアが動くコンピューター。Hermes のプロセスは 1 つ</text>
+  <text class="sub" x="42" y="82" font-size="13">エージェントごとに、設定・メモリ・チャットが分かれる</text>
 
-  <line class="link" x1="320" y1="136" x2="320" y2="176" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+  <!-- 層 2: エージェント（マシンの中に複数） -->
+  <rect class="box-accent" x="44" y="104" width="196" height="96" rx="12" />
+  <text class="label-accent" x="142" y="144" text-anchor="middle" font-size="16">経理用エージェント</text>
+  <text class="sub-accent" x="142" y="170" text-anchor="middle" font-size="12.5">設定・メモリ・チャット</text>
 
-  <!-- 層2: 接続先バックエンド（ゲートウェイ） -->
-  <rect class="box" x="60" y="178" width="520" height="92" rx="12" />
-  <text class="label" x="84" y="216" font-size="17">層2 ─ 接続先バックエンド（ゲートウェイ）</text>
-  <text class="sub" x="84" y="244" font-size="12.5">ローカル or リモート。認証とルーティングを担う</text>
+  <rect class="box-accent" x="262" y="104" width="196" height="96" rx="12" />
+  <text class="label-accent" x="360" y="144" text-anchor="middle" font-size="16">開発用エージェント</text>
+  <text class="sub-accent" x="360" y="170" text-anchor="middle" font-size="12.5">設定・メモリ・チャット</text>
 
-  <line class="link" x1="320" y1="270" x2="320" y2="310" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+  <rect class="box-accent" x="480" y="104" width="196" height="96" rx="12" />
+  <text class="label-accent" x="578" y="144" text-anchor="middle" font-size="16">調査用エージェント</text>
+  <text class="sub-accent" x="578" y="170" text-anchor="middle" font-size="12.5">設定・メモリ・チャット</text>
 
-  <!-- 層3: 実行バックエンド -->
-  <rect class="box" x="60" y="312" width="520" height="92" rx="12" />
-  <text class="label" x="84" y="350" font-size="17">層3 ─ 実行バックエンド</text>
-  <text class="sub" x="84" y="378" font-size="12.5">local / docker / ssh など。実際の処理を行う</text>
 
-  <!-- 軸: 上ほど利用者に近く、下ほど処理に近い -->
-  <line class="axisline" x1="624" y1="78" x2="624" y2="370" />
-  <path class="axistri" d="M624,64 L618,80 L630,80 z" />
-  <path class="axistri" d="M624,384 L618,368 L630,368 z" />
-  <text class="note" x="640" y="86" font-size="11.5">利用者に近い</text>
-  <text class="note" x="640" y="372" font-size="11.5">処理に近い</text>
+  <!-- エージェント → 実行場所 -->
+  <line class="link" x1="142" y1="202" x2="142" y2="326" marker-end="url(#arrow)" />
+  <line class="link" x1="360" y1="202" x2="360" y2="326" marker-end="url(#arrow)" />
+  <line class="link" x1="578" y1="202" x2="578" y2="326" marker-end="url(#arrow)" />
+  <text class="note" x="154" y="276" font-size="12.5">コマンドを実行</text>
+
+  <!-- 層 3: 実行場所 -->
+  <rect class="box" x="44" y="328" width="196" height="80" rx="12" />
+  <text class="label" x="142" y="362" text-anchor="middle" font-size="16">local</text>
+  <text class="sub" x="142" y="388" text-anchor="middle" font-size="12.5">マシンの上で直接</text>
+
+  <rect class="box" x="262" y="328" width="196" height="80" rx="12" />
+  <text class="label" x="360" y="362" text-anchor="middle" font-size="16">Docker</text>
+  <text class="sub" x="360" y="388" text-anchor="middle" font-size="12.5">コンテナの中</text>
+
+  <rect class="box" x="480" y="328" width="196" height="80" rx="12" />
+  <text class="label" x="578" y="362" text-anchor="middle" font-size="16">SSH・クラウド</text>
+  <text class="sub" x="578" y="388" text-anchor="middle" font-size="12.5">別のホスト・サンドボックス</text>
+
+  <text class="note" x="360" y="446" text-anchor="middle" font-size="13">実行場所 ─ エージェントごとに選べ、マシンとは独立している</text>
 </svg>

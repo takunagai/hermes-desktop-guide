@@ -79,10 +79,47 @@ import SiteTitle from "./SiteTitle.astro";
     }
   }
 
-  /* セクションのタブは、5 つが収まる幅から出す。それより狭い幅では、サイドバーの上の切り替えを使う */
-  @media (min-width: 66rem) {
+  /* セクションのタブは、50rem（モバイルの境）以上で出す。50rem 未満はメニューの中で切り替える */
+  @media (min-width: 50rem) {
     .hd-header-tabs {
       display: flex;
+    }
+  }
+
+  /* 幅 50〜66rem（タブレットの横向き・狭めのノート PC）は、5 つのタブが余白つきでは収まらないので詰める。
+     サイト名の「ガイド」と対応バージョンの「対応」（SiteTitle.astro）、検索の文字とショートカット、
+     GitHub のリンクを畳み、タブの余白と部品の間隔を狭める。検索の入口とテーマ切り替えは残す */
+  @media (min-width: 50rem) and (max-width: 65.99rem) {
+    .hd-header {
+      gap: 0.5rem;
+    }
+
+    .hd-header-tabs :global(.hd-tabs ul) {
+      gap: 0;
+    }
+
+    .hd-header-tabs :global(.hd-tabs a) {
+      padding-inline: 0.5rem;
+    }
+
+    .hd-header-tabs :global(.hd-tabs a::after) {
+      inset-inline: 0.5rem;
+    }
+
+    /* 検索は虫眼鏡だけのボタンにする（名前は aria-label が持つ） */
+    .hd-header-search :global(site-search > button[data-open-modal]) {
+      width: 2.5rem;
+      padding-inline: 0;
+      justify-content: center;
+    }
+
+    .hd-header-search :global(site-search > button[data-open-modal] > span),
+    .hd-header-search :global(site-search > button[data-open-modal] > kbd) {
+      display: none !important;
+    }
+
+    .social-icons {
+      display: none;
     }
   }
 </style>

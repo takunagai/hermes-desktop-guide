@@ -140,16 +140,22 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* 表: 横に長い表はその場で横スクロール。見出し行は淡い面、行は罫で区切る */
-.sl-markdown-content table:not(:where(.not-content *)) {
-  display: block;
-  width: 100%;
+/* 表: 横に長い表はその場で横スクロール。見出し行は淡い面、行は罫で区切る。
+   スクロールは表を包む div（scripts/rehype-scrollable-table.ts）が受け持ち、キーボードで操作できる */
+.sl-markdown-content .hd-table-scroll:not(:where(.not-content *)) {
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.sl-markdown-content table:not(:where(.not-content *)) {
+  /* Starlight 標準は表を display: block; overflow-x: auto にする。スクロールは包む div に移したので戻す */
+  display: table;
+  overflow: visible;
+  width: 100%;
   border-collapse: collapse;
   border-spacing: 0;
   font-size: var(--sl-text-sm);
   line-height: 1.7;
-  overscroll-behavior-x: contain;
 }
 
 .sl-markdown-content :is(th, td):not(:where(.not-content *)) {

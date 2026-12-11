@@ -1,0 +1,37 @@
+---
+// 横にスクロールする表の入れ物（scripts/rehype-scrollable-table.ts が包んだ div）に、
+// role="region" と名前を付ける。tabindex は書き出し時に付いている。
+// 名前は包んだ側の data-label（「表: 直前の見出し」）で、ページ内で重ならない。
+// あふれなくなった表（画面幅が広がったとき）からは、role・名前・tabindex をそろえて外す。
+// 表そのものには role も tabindex も付けない（表の意味が消えるため）。
+---
+
+<script>
+  const WRAPPER_SELECTOR = ".hd-table-scroll";
+
+  function isOverflowing(wrapper: HTMLElement): boolean {
+    return wrapper.scrollWidth > wrapper.clientWidth;
+  }
+
+  function updateRegions(): void {
+    for (const wrapper of document.querySelectorAll<HTMLElement>(WRAPPER_SELECTOR)) {
+      if (isOverflowing(wrapper)) {
+        wrapper.setAttribute("role", "region");
+        wrapper.setAttribute("aria-label", wrapper.dataset.label ?? "表");
+        wrapper.tabIndex = 0;
+      } else {
+        wrapper.removeAttribute("role");
+        wrapper.removeAttribute("aria-label");
+        wrapper.removeAttribute("tabindex");
+      }
+    }
+  }
+
+  updateRegions();
+  // 画面幅の変化や、フォントの読み込みで幅が変わったときに付け直す。
+  const resizeObserver = new ResizeObserver(updateRegions);
+  for (const wrapper of document.querySelectorAll(WRAPPER_SELECTOR)) {
+    resizeObserver.observe(wrapper);
+    if (wrapper.firstElementChild) resizeObserver.observe(wrapper.firstElementChild);
+  }
+</script>

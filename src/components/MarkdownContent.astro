@@ -1,9 +1,13 @@
 ---
 // 本文の入れ物（Starlight の MarkdownContent の上書き）。
-// 標準の入れ物をそのまま使い、画像の拡大表示だけを足す。
+// 標準の入れ物をそのまま使い、画像の拡大表示と、コードブロック・表の名前づけを足す。
 import Default from "@astrojs/starlight/components/MarkdownContent.astro";
+import CodeBlockNames from "./CodeBlockNames.astro";
 import ImageZoom from "./ImageZoom.astro";
+import TableScrollRegions from "./TableScrollRegions.astro";
 ---
 
 <Default><slot /></Default>
 <ImageZoom />
+<CodeBlockNames />
+<TableScrollRegions />
