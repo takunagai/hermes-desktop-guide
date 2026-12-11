@@ -2,18 +2,17 @@
 // セクションとグループの入口ページ（例: /settings/、/agents/、/learn/、/concepts/、/reference/）。
 // src/data/navigation.ts の定義と、実際にあるページから自動で作る。ページを足しても、ここは直さなくてよい。
 // 中のページが 2 つ以上あるセクション・グループにだけ作られる（決まりは src/lib/navigation.ts）。
-import { Image } from "astro:assets";
+// 見出しの横（狭い幅では下）に出す額装した挿絵は、src/data/illustrations.ts の対応表で入口ごとに決まる。
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
-import sofaIllustration from "../assets/editorial/editorial-22-girl-sofa.jpg";
+import EditorialPlate from "../components/EditorialPlate.astro";
 import Icon from "../components/Icon.astro";
 import PageRows from "../components/PageRows.astro";
 import AppMap from "../components/home/AppMap.astro";
+import { getLandingIllustration } from "../data/illustrations";
 import { type Landing, getNavigation } from "../lib/navigation";
 
 /** ウィンドウを模した図を冒頭に出すセクション（アプリのレールを写したセクション）。 */
 const SECTION_ID_WITH_APP_MAP = "screens";
-/** くつろいだ調子の挿絵を冒頭に出すセクション。 */
-const SECTION_ID_WITH_ILLUSTRATION = "learn";
 
 export async function getStaticPaths() {
   const navigation = await getNavigation();
@@ -31,7 +30,8 @@ const { section, group } = landing;
 const subject = group ?? section;
 const isSectionLanding = group === undefined;
 const hasAppMap = isSectionLanding && section.id === SECTION_ID_WITH_APP_MAP;
-const hasIllustration = isSectionLanding && section.id === SECTION_ID_WITH_ILLUSTRATION;
+const illustration = getLandingIllustration(landing.path);
+const hasIllustration = illustration !== undefined;
 
 const frontmatter = {
   title: subject.label,
@@ -63,14 +63,11 @@ const frontmatter = {
         </div>
         {
           hasIllustration && (
-            <Image
-              class="landing-art"
-              src={sofaIllustration}
-              alt="からし色のソファでくつろぐ、ヘッドホンを着けた少女"
-              widths={[480, 800, 1200]}
-              sizes="(min-width: 60rem) 24rem, 100vw"
+            <EditorialPlate
+              class="landing-plate"
+              illustration={illustration}
+              sizes="(min-width: 60rem) 21rem, (min-width: 30rem) 26rem, calc(100vw - 2rem)"
               loading="eager"
-              quality={70}
             />
           )
         }
@@ -189,14 +186,11 @@ const frontmatter = {
     text-wrap: pretty;
   }
 
-  .landing-art {
-    display: block;
+  /* 額装した挿絵。狭い幅では見出しの下に、横長に切り抜いて置く（一覧を押し下げすぎないため） */
+  .landing-head :global(.landing-plate) {
+    --hd-plate-ratio: 2 / 1;
     width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    border-radius: var(--hd-radius-large);
-    object-fit: cover;
-    object-position: 50% 28%;
+    max-width: 26rem;
   }
 
   .landing-map {
@@ -242,7 +236,13 @@ const frontmatter = {
 
   @media (min-width: 60rem) {
     .landing-head.has-illustration {
-      grid-template-columns: minmax(0, 1fr) 24rem;
+      grid-template-columns: minmax(0, 1fr) 21rem;
+      align-items: center;
+    }
+
+    .landing-head :global(.landing-plate) {
+      --hd-plate-ratio: 16 / 9;
+      max-width: none;
     }
   }
 </style>

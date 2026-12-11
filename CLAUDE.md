@@ -262,6 +262,8 @@ Starlight標準機能を使う:
 
 Vaultからの相対パス参照は使わない。スクリーンショットの一覧・撮影条件・マスク方針は`src/assets/screenshots/manifest.md`が正本。
 
+挿絵`editorial-01`〜`20`は、`src/components/EditorialPlate.astro`（額装した小さめのプレート。ダークでは明るさを落とし縁を墨へなじませる。値は`tokens.css`の`--hd-plate-*`）で、入口ページ（`[landing].astro`）と入門コースの章扉（`PageTitle.astro`）にだけ置く。どの入口・章にどの絵を出すかの正本は`src/data/illustrations.ts`（入口はlandingのURL、章はslugで指す。載っていなければ出さない）。設定・索引などの参照ページには置かない。`editorial-21`・`22`はトップと404で直接使う。
+
 - 画面写真（`@screenshots/…`）は、altが本文にキャプションとして出る（`scripts/remark-figure-caption.ts`。`astro.config.mjs`の`markdown.processor`で有効化）。画面を説明する文にする。挿絵（`@editorial/…`）には出ない。
 - 図のSVGは`public/diagrams/`に置き、`/diagrams/xxx.svg`の絶対パスで参照する（`prose.css`に専用のスタイルがある）。本文から参照しているのは`mcp.svg`と`skills-tools.svg`だけ。ほかの4つは旧語を含むため外してある（`TODO.md`）。
 

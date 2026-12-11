@@ -1,0 +1,86 @@
+---
+// 額装した挿絵（プレート）。入口ページと入門コースの章扉に、決まった小さめの大きさで 1 枚置く。
+// どこにどの絵を出すかは src/data/illustrations.ts が決める。ここは絵を額に入れて描くだけ。
+// 絵は飾りなので alt="" にし、支援技術からは読み飛ばさせる。
+// 紙色の絵が暗い画面で白く浮かないよう、ダークでは明るさを落として縁を墨へなじませる（値は tokens.css の --hd-plate-*）。
+// 大きさ・縦横比は置く側が決める（--hd-plate-ratio を上書きすると横長に切り抜ける）。
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import type { PlateIllustration } from "../data/illustrations";
+
+interface Props {
+  illustration?: PlateIllustration;
+  /** 表示幅に合わせた sizes（img の sizes 属性）。 */
+  sizes: string;
+  widths?: number[];
+  loading?: "eager" | "lazy";
+  class?: string;
+}
+
+const EDITORIAL_DIRECTORY = "../assets/editorial/";
+/** 表示は最大でおよそ 26rem。2 倍の密度まで見込んだ幅だけを作る。 */
+const DEFAULT_WIDTHS = [400, 640, 880];
+
+const EDITORIAL_IMAGES = import.meta.glob<ImageMetadata>("../assets/editorial/*.{webp,jpg}", {
+  eager: true,
+  import: "default",
+});
+
+const {
+  illustration,
+  sizes,
+  widths = DEFAULT_WIDTHS,
+  loading = "lazy",
+  class: className,
+} = Astro.props;
+const image = illustration
+  ? EDITORIAL_IMAGES[`${EDITORIAL_DIRECTORY}${illustration.file}`]
+  : undefined;
+
+if (illustration && !image) {
+  console.warn(`[EditorialPlate] 挿絵が見つかりません: ${illustration.file}`);
+}
+---
+
+{
+  image && (
+    <div
+      class:list={["hd-plate", className]}
+      style={illustration?.focus ? `--hd-plate-focus: ${illustration.focus}` : undefined}
+    >
+      <Image src={image} alt="" widths={widths} sizes={sizes} loading={loading} decoding="async" />
+    </div>
+  )
+}
+
+<style>
+  .hd-plate {
+    position: relative;
+    border: 1px solid var(--hd-plate-frame);
+    border-radius: var(--hd-radius-medium);
+    padding: 0.3125rem;
+    background-color: var(--hd-plate-mat);
+    box-shadow: var(--hd-plate-shadow);
+  }
+
+  /* 絵の縁を地の色へなじませる薄い内側の影。絵の上に重ねるだけで、文字には掛からない */
+  .hd-plate::after {
+    content: "";
+    position: absolute;
+    inset: 0.3125rem;
+    border-radius: var(--hd-radius-small);
+    box-shadow: var(--hd-plate-vignette);
+    pointer-events: none;
+  }
+
+  .hd-plate img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--hd-plate-ratio, 16 / 9);
+    border-radius: var(--hd-radius-small);
+    object-fit: cover;
+    object-position: var(--hd-plate-focus, 50% 40%);
+    filter: var(--hd-plate-image-filter);
+  }
+</style>

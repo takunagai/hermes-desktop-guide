@@ -90,6 +90,14 @@
   --hd-current-bar: var(--hd-cobalt-bright);
   --hd-current-surface: color-mix(in srgb, var(--hd-cobalt) 22%, transparent);
 
+  /* 額装した挿絵（EditorialPlate）。紙色の絵が暗い画面で白い四角として浮かないよう、
+     明るさを少し落とし、縁を墨へなじませる。絵の色相は変えない */
+  --hd-plate-mat: var(--hd-ink-850);
+  --hd-plate-frame: var(--hd-ink-600);
+  --hd-plate-image-filter: brightness(0.82) saturate(0.92);
+  --hd-plate-vignette: inset 0 0 2rem rgb(5 7 13 / 0.42), inset 0 0 0 1px rgb(5 7 13 / 0.4);
+  --hd-plate-shadow: 0 1.25rem 2.5rem -1.75rem rgb(0 0 0 / 0.9);
+
   /* Starlight への流し込み（ダーク） */
   --sl-color-white: var(--hd-paper);
   --sl-color-gray-1: var(--hd-ink-200);
@@ -153,6 +161,13 @@
   --hd-focus: var(--hd-cobalt);
   --hd-current-bar: var(--hd-cobalt);
   --hd-current-surface: var(--hd-cobalt-tint);
+
+  /* 額装した挿絵（ライト）。紙の地にそのまま刷ったように見せ、細い罫だけで区切る */
+  --hd-plate-mat: var(--hd-paper);
+  --hd-plate-frame: var(--hd-paper-line-strong);
+  --hd-plate-image-filter: none;
+  --hd-plate-vignette: inset 0 0 0 1px rgb(10 13 23 / 0.04);
+  --hd-plate-shadow: 0 1rem 2rem -1.5rem rgb(10 13 23 / 0.25);
 
   /* Starlight への流し込み（ライト。灰色の段階は明暗が逆になる） */
   --sl-color-white: var(--hd-ink-900);

@@ -3,7 +3,10 @@
 // 主役はタイトルと「アプリでの場所」。確認情報は脇役として 1 行にまとめる。
 // 対象コミットとタグはここに出さず、ページ末尾（Footer.astro）に置く。
 // トップ・入口ページ・404 は、ページ側で見出しを描くので何も出さない。
+// 入門コースの章では、題字の横（狭い幅では上）に章ごとの額装した挿絵を置く（対応表は src/data/illustrations.ts）。
+import { getChapterIllustration } from "../data/illustrations";
 import { getCourseProgress } from "../lib/navigation";
+import EditorialPlate from "./EditorialPlate.astro";
 import Icon from "./Icon.astro";
 import ChapterProgress from "./tutorial/ChapterProgress.astro";
 
@@ -29,6 +32,8 @@ const hasVerification = Boolean(data.verified || data.hermes_version);
 const navigation = Astro.locals.hermesNavigation?.navigation;
 const courseProgress = navigation ? getCourseProgress(navigation, data.slug) : undefined;
 const chapterDetails = pageKind === "chapter" ? Astro.locals.hermesPage : undefined;
+const chapterIllustration = chapterDetails ? getChapterIllustration(data.slug) : undefined;
+const hasChapterIllustration = chapterIllustration !== undefined;
 ---
 
 {
@@ -61,9 +66,21 @@ const chapterDetails = pageKind === "chapter" ? Astro.locals.hermesPage : undefi
         </p>
       )}
 
-      <h1 id={PAGE_TITLE_ID}>{data.title}</h1>
+      <div class:list={["hd-title-block", { "has-plate": hasChapterIllustration }]}>
+        <h1 id={PAGE_TITLE_ID}>{data.title}</h1>
 
-      {data.description && <p class="hd-page-lead hd-phrase">{data.description}</p>}
+        {data.description && <p class="hd-page-lead hd-phrase">{data.description}</p>}
+
+        {hasChapterIllustration && (
+          <EditorialPlate
+            class="hd-chapter-plate"
+            illustration={chapterIllustration}
+            sizes="(min-width: 72rem) 15rem, (min-width: 30rem) 24rem, calc(100vw - 2rem)"
+            widths={[320, 480, 720]}
+            loading="eager"
+          />
+        )}
+      </div>
 
       {chapterDetails?.goal && (
         <dl class="hd-chapter-brief">
@@ -124,6 +141,51 @@ const chapterDetails = pageKind === "chapter" ? Astro.locals.hermesPage : undefi
 <style>
   .hd-page-title {
     padding-top: 1rem;
+    /* 本文の列の幅で、章の挿絵を横に置くか上に置くかを決める */
+    container-type: inline-size;
+  }
+
+  /* 章の挿絵: 狭い列では題字の上に横長で、広い列では題字の下・説明文の右に小さく置く
+     （題字は列の幅いっぱいに使い、折り返しを増やさない）。
+     絵は飾りなので、見た目の並びを変えても読み上げ・キーボードの順は変わらない */
+  .hd-title-block.has-plate {
+    display: grid;
+    grid-template-areas: "plate" "title" "lead";
+    row-gap: 1rem;
+  }
+
+  .hd-title-block.has-plate h1 {
+    grid-area: title;
+  }
+
+  .hd-title-block.has-plate .hd-page-lead {
+    grid-area: lead;
+    margin-top: 0;
+  }
+
+  .hd-title-block :global(.hd-chapter-plate) {
+    --hd-plate-ratio: 2 / 1;
+    grid-area: plate;
+    width: 100%;
+    max-width: 24rem;
+    margin-bottom: 0.5rem;
+  }
+
+  @container (min-width: 36rem) {
+    .hd-title-block.has-plate {
+      grid-template-columns: minmax(0, 1fr) 15rem;
+      grid-template-areas: "title title" "lead plate";
+      align-items: start;
+      column-gap: 1.75rem;
+      row-gap: 0.875rem;
+    }
+
+    .hd-title-block :global(.hd-chapter-plate) {
+      --hd-plate-ratio: 16 / 9;
+      max-width: none;
+      margin-bottom: 0;
+      margin-top: 0.375rem;
+    }
   }
 
   .hd-app-path {
