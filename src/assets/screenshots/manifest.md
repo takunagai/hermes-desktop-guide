@@ -65,7 +65,6 @@
 | settings-about.webp | s_about | 情報とアップデート | ウィンドウ全体 | 共通 | 設定の情報とアップデート |
 | settings-advanced-desktop.webp | s_adv_0 | 詳細「デスクトップと起動」 | ウィンドウ全体 | 共通、適用対象のエージェントのチップ一式 | 設定の詳細のデスクトップと起動 |
 | settings-advanced-agent-limits.webp | s_adv_1 | 詳細「エージェントの制限」 | ウィンドウ全体 | 共通、適用対象のチップ一式 | 設定の詳細のエージェントの制限 |
-| settings-advanced-tool-access.webp | s_adv_2 | 詳細「ツールへのアクセス」 | ウィンドウ全体 | 共通、適用対象のチップ一式、有効なツールセットの値 | 設定の詳細のツールへのアクセス |
 | settings-advanced-terminal-backend.webp | s_adv_3 | 詳細「ターミナルのバックエンド」 | ウィンドウ全体 | 共通、適用対象のチップ一式 | 設定の詳細のターミナルのバックエンド |
 | settings-backup.webp | s_backup | バックアップと移行 | ウィンドウ全体 | 共通 | 設定のバックアップと移行 |
 | agent-name-color.webp | x_agent_name | エージェントの「名前と色」のシート | 右側のシートのみ | エージェント名（名前と表示名の 2 行） | エージェントの名前と色のシート |
@@ -86,3 +85,7 @@
 | agent-website-logins.webp | y_agent_weblogin | エージェントのウェブサイトのログイン | ウィンドウ全体 | 共通、パンくずのエージェント名 | エージェントのウェブサイトのログイン |
 | routines-templates.webp | y_routine_template | 新しいルーティンの作成シート（テンプレート） | 右側のシートのみ | なし | ルーティンのテンプレートの一覧 |
 | routines-empty.webp | y_routines | ルーティンがまだ無いときの画面 | ウィンドウ全体 | 共通 | ルーティンが無いときの画面 |
+| agent-runtime-limits.webp | z_agent_exec | エージェントの実行環境と制限（実行・閉じた詳細） | ウィンドウ全体 | 共通、パンくずのエージェント名 | エージェントの実行環境と制限 |
+| agent-runtime-limits-details.webp | z_agent_exec_detail | エージェントの実行環境と制限（詳細を開いた状態） | ウィンドウ全体 | 共通、パンくずのエージェント名（値はすべて既定値のため残した） | エージェントの実行環境と制限の詳細 |
+| settings-appearance-advanced-window.webp | z_appear_mid_2 | 外観の詳細の中ほど（ターミナルフォント・トレイに最小化・ウィンドウの透過） | ウィンドウ全体 | 共通 | 設定の外観のウィンドウの透過 |
+| rail-collapsed.webp | z_rail_1 | レールを折りたたんだ状態（背景はライブラリ） | ウィンドウ左上（レールと見出しの範囲） | ファイル名 3 行、レールのユーザーが入れたプラグインのアイコン | 折りたたんだレール |
