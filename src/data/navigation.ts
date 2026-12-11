@@ -133,37 +133,45 @@ export const NAVIGATION: NavSectionDefinition[] = [
         children: [
           { slug: "agents/overview" },
           { slug: "agents/settings" },
-          { slug: "agents/general" },
+          // 小見出しは、実機のエージェントのページのセクション名（基本情報 / 思考の仕組み /
+          // 利用できるもの / 自動での動作 / 詳細）に合わせる。内部のグループ名（動作・機能・
+          // アクセス・実行環境）は画面に出ないので使わない。
           {
-            heading: "動作",
+            heading: "基本情報",
             pages: [
-              { slug: "settings/models" },
+              { slug: "agents/general" },
               { slug: "settings/chat" },
-              { slug: "settings/memory-context" },
               { slug: "settings/voice" },
             ],
           },
           {
-            heading: "機能",
+            heading: "思考の仕組み",
             pages: [
-              { slug: "settings/tools-keys" },
-              { slug: "market/skills", alias: true },
-              { slug: "market/plugins", alias: true },
-              { slug: "channels/overview", label: "メッセージング", alias: true },
-              { slug: "routines/overview", label: "定期実行", alias: true },
-            ],
-          },
-          {
-            heading: "アクセス",
-            pages: [
-              { slug: "settings/security" },
-              { slug: "settings/browser" },
-              { slug: "settings/passwords" },
+              { slug: "settings/models" },
+              { slug: "settings/memory-context" },
               { slug: "settings/providers", alias: true },
             ],
           },
           {
-            heading: "実行環境",
+            heading: "利用できるもの",
+            pages: [
+              { slug: "settings/tools-keys" },
+              { slug: "market/skills", alias: true },
+              { slug: "market/plugins", alias: true },
+              { slug: "settings/browser" },
+              { slug: "settings/passwords" },
+            ],
+          },
+          {
+            heading: "自動での動作",
+            pages: [
+              { slug: "channels/overview", label: "チャットアプリ", alias: true },
+              { slug: "routines/overview", label: "ルーティン", alias: true },
+              { slug: "settings/security" },
+            ],
+          },
+          {
+            heading: "詳細",
             pages: [{ slug: "settings/workspace" }, { slug: "settings/advanced", alias: true }],
           },
         ],
