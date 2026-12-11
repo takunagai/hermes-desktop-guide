@@ -204,11 +204,11 @@ Starlight標準機能を使う:
 
 | コンポーネント | 役割 |
 |---|---|
-| `Header.astro` | サイト名、セクションのタブ（`SectionTabs.astro`。66rem以上でだけ出る）、検索、GitHubリンク、テーマ切り替え |
+| `Header.astro` | サイト名、セクションのタブ（`SectionTabs.astro`。50rem以上で出る。50〜66remは余白を詰め、サイト名の「ガイド」・検索の文字・GitHubリンクを畳む。50rem未満はメニュー内で切り替える）、検索、GitHubリンク、テーマ切り替え |
 | `SiteTitle.astro` | サイト名と対応バージョン（`src/lib/site-version.ts`が`reference/version-evidence`のfrontmatterから取る） |
 | `Sidebar.astro` | いまのセクションの木だけを出す。上にセクション名と切り替え。木の描画は`NavSublist.astro` |
 | `PageTitle.astro` | タイトル、`app_path`、確認情報（status・確認日・対象バージョン）、入門コースの章の進み具合 |
-| `MarkdownContent.astro` | 標準の入れ物に、画像の拡大表示（`ImageZoom.astro`、`<dialog>`）を足す |
+| `MarkdownContent.astro` | 標準の入れ物に、画像の拡大表示（`ImageZoom.astro`、`<dialog>`）と、コードブロック・表の名前づけ（`CodeBlockNames.astro`、`TableScrollRegions.astro`）を足す |
 | `Footer.astro` | 対象コミットとタグ、前後のページ送り、サイト共通のフッター |
 | `Search.astro` | Starlight標準Searchの複製に`kbd`の`aria-hidden`（WCAG 2.5.3対応）を足したもの。検索機能そのものは標準のPagefind |
 
@@ -221,6 +221,12 @@ Starlight標準機能を使う:
 - `src/pages/learn|concepts|recipes/[...slug].astro`: tutorialsコレクションの描画。共通部品は`src/components/tutorial/TutorialPage.astro`と`ChapterProgress.astro`。
 - `src/pages/404.astro`: 旧版から来た人向けの案内を含む。
 - 検索の大きな入口は`SearchTrigger.astro`（トップと404）。押すと標準の検索を開くだけで、検索は作り直さない。
+
+検索・コードブロック・表のアクセシビリティ対応（いずれも`astro.config.mjs`から読み込む）:
+
+- 検索文言の日本語化: Starlight標準の日本語訳に`pagefind.*`のキーが無いため、プラグイン`searchTranslationsJa`が`i18n:setup`の`injectTranslations`で件数表示などを渡す。置き換え記号（`[COUNT]`など）はPagefindの仕様どおり。
+- コードブロック: `scripts/expressive-code-focusable-pre.ts`（Expressive Codeプラグイン）が書き出し時に`<pre>`へ`tabindex="0"`を付け、`src/components/CodeBlockNames.astro`が横にあふれるブロックにだけ`role="region"`と「コードブロック N」の名前を足す（あふれなければ外す）。キーボードで横スクロールできるようにする（axeの`scrollable-region-focusable`）のと、名前の無いregionが並ぶのを避ける（`landmark-unique`）ため。
+- 表: `scripts/rehype-scrollable-table.ts`（rehypeプラグイン）が本文の`table`を`div.hd-table-scroll`（`tabindex="0"`、名前は`data-label`）で包み、`src/components/TableScrollRegions.astro`があふれた表にだけ`role="region"`と「表: 直前の見出し」の名前を足す（同名は「（2）」と番号）。表そのものに`tabindex`や`role`を付けると表の意味が消えるため、包む側が受け持つ。
 
 ヘッダーのソーシャルリンク（`astro.config.mjs`の`social`）はこのガイド自身のリポジトリ`https://github.com/takunagai/hermes-desktop-guide`を指す。公式リポジトリ`NousResearch/hermes-agent`への導線はリファレンス「公式リンク集」（`vault/06_リファレンス/03_公式リンク集.md`）とフッターで確保し、ヘッダーには公式リンクを置かない。
 
@@ -275,6 +281,8 @@ Hermes Desktopの新バージョンへ追従する手順の正本は`/hermes-ver
 - 用語は新しいインターフェースの表記に揃える: エージェント（旧プロファイル）、チャット（旧セッション）、マシン（旧ゲートウェイ）、ルーティン（旧スケジュール・Cronジョブ）、ライブラリ（旧アーティファクト）。CLIのコマンド名・設定キー（`hermes gateway`、`gateway.*`など）は元の語のまま。
 - 本文に版数（v1.0.0など）や「新しく追加された」のような時期の表現を書かない。いまの仕様として書く。例外は`reference/ui-migration`と`06_リファレンス`の履歴系ページ。
 - 画面を解説するページには`app_path`（アプリでの場所）を付ける。
+- 設定への経路は実機のパンくずで書く。全体の設定のうち設定ホームに行として並ばないページ（モデル、チャット、ワークスペース、安全性、ブラウザー、パスワードとログイン、メモリとコンテキスト、音声、プロバイダー、ツールとキー、バックアップと移行、プラグイン）は「設定 › ◯◯（⌘Kで開く）」と書く。「設定 › 詳細 › ◯◯」と書いてよいのは詳細の5つのタブだけ。
+- エージェント側の経路は、エージェントのページのセクション名と行の名前で書く（`app_path`も同じ。例: `["エージェント", "思考の仕組み", "AI モデル"]`）。
 - ユーザー固有の値（エージェント名、チャット名、マシン名、URL、メール、パス、残高など）は書かない。
 - 日本語UIでも英語表示の箇所は、画面どおり英語で書き、日本語の説明を添える。
 - 実機で確認できなかった内容は`status: needs-review`とし、本文に「実機未確認」と明記する。設定項目の既定値や設定キーが裏取りできない欄は、空けずに「未確認」と書く。
@@ -302,6 +310,7 @@ Cloudflare Workers（Static Assets）にWorkers Builds（GitHub連携）でデ�
 - ビルド環境のNodeは`.nvmrc`（22）で固定する。
 - 公開URLはカスタムドメイン`https://hermes.ai-deck.app`。`wrangler.jsonc`の`routes`で`custom_domain`紐付け済み。workers.dev URLは`workers_dev: false`で無効化済み（公開はカスタムドメインに一本化）。
 - `astro.config.mjs`の`site`は`https://hermes.ai-deck.app`。canonical・OGP絶対URL・sitemap（`/sitemap-index.xml`）が有効。`public/robots.txt`がsitemapを参照する。
+- `public/.assetsignore`は`.DS_Store`を配信物から外す（`dist`にコピーされたmacOSのメタファイルを公開しない）。
 - ローカルから手動デプロイする場合は`npm run deploy`（`astro build && wrangler deploy`）。
 - 非本番ブランチのプレビューは`wrangler.jsonc`の`preview_urls: true`で有効。workers.dev を再び有効化する場合は`workers_dev`を`true`に戻す。
 
